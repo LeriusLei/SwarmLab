@@ -1,0 +1,1 @@
+{"engine":"langgraph-deepseek","jobs":{"A":[6,8,2],"B":[3,5,3],"C":[4,11,5],"D":[2,6,1],"E":[5,15,4]},"model":"deepseek-flash","objective":"total_weighted_tardiness","rules":{"due":"increasing due date d","ratio":"increasing p/w ratio","short":"increasing processing time p"},"schema":"marow.team.1","selection":"valid submitted order only","slots":2}

@@ -1,0 +1,3 @@
+engine,slots,run_sha256,stream_closed,wall_us,requests,usage_covered,known_tokens,all_roles_ok,valid_proposals,distinct_proposals,follows_rule_n,best,choice,optimum,proposal_loss,selection_loss,optimality_loss
+langgraph-deepseek,2,757b8e6573648cff7a49a91ccde766883bd49f78ff08e49cbf120496468bd36e,0,3046000,4,4,544,0,2,2,1,46,55,24,22,9,31
+langgraph-local,2,72f66b0d9b08809da0cb9b82139e363cfc4300d04603e087696ce8b42501de18,0,109000,0,0,,1,3,3,3,24,24,24,0,0,0

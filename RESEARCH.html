@@ -1,0 +1,2070 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-bBMAdsh548zbBv6Vg7GGNyOa32rZJ6Xx2f4KJpxKOdE='; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="studio" content="offline">
+  <title>Swarmlab · 多智能体研究台</title>
+  <style>* {
+  box-sizing: border-box;
+}
+:root {
+  --green: #087664;
+  --orange: #bd532d;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--bg);
+  font:
+    14px/1.6 'Segoe UI',
+    'Microsoft YaHei',
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+main,
+header > .row {
+  width: min(1216px, 94%);
+  margin: auto;
+}
+header {
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+.row,
+.workbench-lockup,
+nav,
+.group,
+.legend,
+.checks,
+label:has([type='checkbox']) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.row {
+  justify-content: space-between;
+}
+header > .row {
+  min-height: 72px;
+  padding: 10px 0;
+}
+.workbench-lockup {
+  gap: 7px;
+}
+.workbench-lockup small {
+  font-size: 15px;
+  font-weight: 500;
+  margin-left: 3px;
+}
+nav {
+  gap: 6px;
+}
+button,
+a,
+select,
+input {
+  font: inherit;
+}
+a,
+button {
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+button,
+select,
+.action,
+input {
+  padding: 8px 13px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+}
+select,
+input {
+  color: var(--ink);
+  min-width: 0;
+}
+button:hover,
+.action:hover,
+select:hover {
+  border-color: var(--focus);
+  background: var(--tint);
+}
+nav a,
+nav button {
+  padding: 9px 14px;
+  color: var(--sub);
+  border: none;
+}
+nav a:hover,
+nav button[aria-pressed='true'] {
+  background: var(--soft);
+  color: var(--primary);
+  border-radius: 8px;
+}
+.primary {
+  border: 1px solid transparent;
+  padding: 9px 17px;
+}
+.primary:hover {
+  background: var(--gold-hover);
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+.title {
+  margin: 32px 0 4px;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(24px, 3vw, 31px);
+  letter-spacing: -0.6px;
+  line-height: 1.45;
+  margin-top: 5px;
+}
+h2 {
+  font-size: 17px;
+}
+.eyebrow {
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  color: var(--primary);
+}
+small,
+.small,
+.muted,
+.legend {
+  font-size: 13px;
+  color: var(--dim);
+  font-weight: 400;
+}
+p {
+  color: var(--sub);
+  line-height: 1.85;
+  margin: 11px 0;
+}
+.sub {
+  margin: 4px 0 22px;
+}
+.group {
+  background: var(--tint);
+  border-radius: 10px;
+  padding: 4px;
+  gap: 3px;
+}
+.group button {
+  background: none;
+  border: none;
+  color: var(--sub);
+  padding: 7px 15px;
+}
+.group button[aria-pressed='true'] {
+  background: var(--panel);
+  box-shadow: 0 1px 4px #28180714;
+  color: var(--primary);
+}
+section {
+  background: var(--panel);
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  padding: 21px 24px;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-bottom: 18px;
+  padding: 18px 0;
+}
+.metrics > div {
+  padding: 0 24px;
+  border-left: 1px solid var(--border);
+}
+.metrics > div:first-child {
+  border: 0;
+}
+.metrics strong {
+  display: block;
+  font-size: 28px;
+  margin: 2px 0 1px;
+  line-height: 1.4;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1.47fr 1fr;
+  gap: 18px;
+}
+.proposal {
+  display: grid;
+  grid-template-columns: 126px 1fr 64px;
+  gap: 10px;
+  align-items: center;
+  margin: 0 -10px;
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+}
+.proposal.small {
+  padding: 13px 10px 7px;
+  font-weight: 400;
+}
+.proposal > :last-child {
+  text-align: right;
+}
+.proposal strong {
+  font-size: 18px;
+}
+.proposal small {
+  display: block;
+  font-size: 12px;
+}
+.final {
+  background: var(--soft);
+  color: var(--ink);
+  border-radius: 8px;
+  border: none;
+}
+.seq {
+  display: flex;
+  gap: 3px;
+  height: 35px;
+}
+.seq b {
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+  font-size: 14px;
+}
+.jobA {
+  color: #5741ae;
+  background: #e6e0ff;
+}
+.jobB {
+  color: #116b63;
+  background: #bfe9e1;
+}
+.jobC {
+  color: #24549a;
+  background: #cce2ff;
+}
+.jobD {
+  color: #994a1d;
+  background: #ffdfbc;
+}
+.jobE {
+  color: #8a4471;
+  background: #fad9e7;
+}
+.insight {
+  margin: 15px 0 0;
+  font-size: 13px;
+}
+.legend {
+  margin: 18px 0 20px;
+  gap: 6px;
+}
+.legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: #ada18d;
+}
+.legend i:nth-child(2),
+.track .ok {
+  background: #ae7d20;
+}
+.legend i:nth-child(3),
+.track .bad {
+  background: #e18758;
+}
+.legend i + i,
+.legend i:not(:first-child) {
+  margin-left: 10px;
+}
+.lane {
+  margin: 18px 0;
+}
+.track {
+  background: var(--tint);
+  border-radius: 4px;
+  display: flex;
+  overflow: hidden;
+  margin-top: 6px;
+  height: 12px;
+}
+.track div {
+  background: #ada18d;
+}
+.foot {
+  border-top: 1px solid var(--border);
+  margin-top: 18px;
+  padding-top: 18px;
+}
+.note,
+.config {
+  margin: 18px 0 32px;
+}
+details {
+  margin-top: 12px;
+}
+summary {
+  cursor: pointer;
+  color: var(--primary);
+}
+code {
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  background: var(--tint);
+  font-size: 13px;
+}
+.filters {
+  margin: 18px 0;
+}
+.scope {
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 6px;
+  padding: 4px 9px;
+  background: var(--soft);
+  color: var(--primary);
+}
+.filters small {
+  max-width: 650px;
+}
+#outcomes p {
+  margin: 8px 0 12px;
+  color: var(--sub);
+  font-size: 13px;
+}
+#outcomes p:last-child {
+  margin-bottom: 0;
+}
+#outcomes tbody td:first-child,
+#outcomes thead th:first-child {
+  position: sticky;
+  z-index: 1;
+  left: 0;
+  white-space: nowrap;
+}
+#outcomes tbody td:first-child {
+  background: var(--panel);
+}
+#outcomes tbody tr:hover td:first-child {
+  background: var(--tint);
+}
+.pair-link {
+  display: inline-block;
+  padding: 5px 0;
+  text-underline-offset: 3px;
+}
+.pair-link span {
+  margin-left: 4px;
+}
+.pair-link:hover,
+.pair-link:focus-visible {
+  text-decoration: underline;
+}
+#outcomes td {
+  padding-block: 6px;
+}
+#outcomes td:nth-child(7) {
+  text-align: center;
+}
+.filters button {
+  padding: 5px 12px;
+}
+.scroll {
+  overflow: auto;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 770px;
+  font-size: 13px;
+}
+th,
+td {
+  text-align: right;
+  border-bottom: 1px solid var(--border);
+  padding: 11px 12px;
+}
+th:first-child,
+td:first-child {
+  text-align: left;
+}
+th {
+  background: var(--tint);
+  font-weight: 500;
+  color: var(--sub);
+}
+th:nth-child(7) {
+  text-align: center;
+}
+.delta {
+  background: linear-gradient(
+    90deg,
+    transparent 49.7%,
+    var(--border) 49.7% 50.3%,
+    transparent 50.3%
+  );
+  height: 18px;
+  position: relative;
+}
+.delta i {
+  height: 10px;
+  position: absolute;
+  top: 4px;
+  border-radius: 3px;
+}
+.left {
+  right: 50%;
+  background: #278f80;
+}
+.right {
+  left: 50%;
+  background: #d8874f;
+}
+tbody tr:hover {
+  background: var(--tint);
+}
+#preflight:not(:empty) {
+  margin: 20px 0;
+  padding: 14px 16px;
+  border-radius: 10px;
+  color: var(--sub);
+  background: var(--tint);
+  border-left: 4px solid var(--green);
+}
+#preflight b {
+  color: var(--ink);
+  display: block;
+  margin-bottom: 3px;
+  font-size: 16px;
+}
+#preflight.caution {
+  background: var(--soft);
+  border-left-color: var(--gold-hover);
+}
+#preflight button {
+  margin-top: 10px;
+}
+#estimate {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.checks {
+  gap: 22px;
+  margin: 16px 0;
+}
+input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary);
+}
+.form {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  border-bottom: 1px solid var(--border);
+  margin: 24px 0;
+  padding-bottom: 28px;
+}
+.form label {
+  display: grid;
+  gap: 7px;
+}
+em {
+  color: var(--green);
+  font-style: normal;
+}
+#notice:not(:empty) {
+  color: #9e431c;
+  padding: 12px;
+}
+main {
+  padding-bottom: 26px;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.filter {
+  display: grid;
+  gap: 4px;
+  color: var(--dim);
+  font-size: 13px;
+}
+.filter select {
+  min-width: 112px;
+}
+.scale-top {
+  padding-bottom: 9px;
+}
+.scale-grid {
+  margin-top: 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.scale-grid > div {
+  background: var(--tint);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+}
+.scale-line {
+  margin-top: 14px;
+}
+.scale-track {
+  background: var(--border);
+  height: 8px;
+  border-radius: 6px;
+  margin-top: 6px;
+  overflow: hidden;
+}
+.scale-track > span {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+}
+.scale-track .pool {
+  background: #304eb0;
+}
+.scale-track .hub {
+  background: #5c6b92;
+}
+.scale-track .exact {
+  background: #157b70;
+}
+.scale-track .proxy {
+  background: #8b5bb8;
+}
+.hint {
+  color: var(--dim);
+  font-size: 13px;
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+[lang='en'] .proposal {
+  grid-template-columns: minmax(65px, 1.2fr) minmax(67px, 2.8fr) minmax(40px, 0.7fr);
+}
+header nav a {
+  text-align: center;
+}
+table td:first-child {
+  font-weight: 550;
+}
+main section.note {
+  margin-bottom: 18px;
+}
+
+@media (max-width: 1150px) {
+  header nav {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+}
+@media (max-width: 940px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  nav {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+  header > .row {
+    padding-bottom: 8px;
+  }
+  .metrics,
+  .form {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 16px;
+  }
+  .metrics > div:nth-child(3) {
+    border: none;
+  }
+}
+@media (max-width: 600px) {
+  .workbench-lockup small {
+    display: none;
+  }
+  .title {
+    margin-top: 20px;
+  }
+  section {
+    padding: 15px;
+  }
+  .metrics > div {
+    padding: 0 12px;
+  }
+  .metrics strong {
+    font-size: 23px;
+  }
+  .proposal {
+    grid-template-columns: 85px 1fr 39px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .proposal.small {
+    font-size: 11px;
+  }
+  .seq b {
+    font-size: 12px;
+  }
+  nav {
+    gap: 0;
+  }
+  nav a,
+  nav button {
+    padding: 8px 6px;
+    font-size: 12px;
+  }
+  .form {
+    grid-template-columns: 1fr;
+  }
+  .group button {
+    padding: 6px 8px;
+  }
+  .primary {
+    padding: 9px 12px;
+  }
+  select {
+    max-width: 100%;
+  }
+  small {
+    font-size: 12px;
+  }
+}
+
+:root.dark {
+  --green: #71cdb1;
+  --orange: #ffa685;
+}
+:root.dark #notice:not(:empty) {
+  color: var(--orange);
+}
+#importer input {
+  max-width: 100%;
+  width: 250px;
+}
+#importer .metrics {
+  border: 0;
+  padding: 0;
+}
+#importer .row {
+  justify-content: flex-start;
+}
+#importer h2 {
+  margin-right: auto;
+}
+#importer input::file-selector-button {
+  cursor: pointer;
+  border: 0;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: var(--soft);
+  color: var(--ink);
+}
+
+/* Shared workbench and report palette. Charts retain separate series colors. */
+:root {
+  --bg: #f7f5ef;
+  --panel: #fffefa;
+  --ink: #241f16;
+  --sub: #635b4d;
+  --dim: var(--sub);
+  --border: #e1dacc;
+  --tint: #f2eee4;
+  --soft: #f8edcd;
+  --dots: #e4dccb;
+  --primary: #78530c;
+  --gold: #ffce4a;
+  --gold-hover: #f2b929;
+  --focus: #a46d05;
+  --on-gold: #241b09;
+  --shadow: 0 6px 18px #39280a08;
+  color-scheme: light;
+}
+:root.dark {
+  --bg: #191714;
+  --panel: #24211b;
+  --ink: #fff5e0;
+  --sub: #c3b8a3;
+  --border: #494135;
+  --tint: #332d24;
+  --soft: #403421;
+  --dots: #494033;
+  --primary: #ffd66b;
+  --focus: #ffcf58;
+  --shadow: 0 6px 18px #0a08052e;
+  color-scheme: dark;
+}
+header {
+  border-top: 3px solid var(--gold);
+}
+:root .primary {
+  background: var(--gold);
+  color: var(--on-gold);
+  border-color: var(--gold);
+}
+:root .primary:hover {
+  background: var(--gold-hover);
+  color: var(--on-gold);
+  border-color: var(--gold-hover);
+}
+header :is(.pref-control, .return-home) {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  min-height: 34px;
+  border-radius: 8px;
+}
+header :is(.pref-control, .return-home):hover {
+  color: var(--ink);
+  background: var(--soft);
+  border-color: var(--focus);
+}
+header #theme.theme-control {
+  font-size: 18px;
+  border: 1px solid var(--border);
+  color: var(--ink);
+  background: var(--panel);
+  min-width: 34px;
+  padding: 6px;
+  line-height: 1;
+}
+header #theme.theme-control:hover {
+  background: var(--soft);
+  border-color: var(--focus);
+}
+header nav :is([aria-current], [aria-pressed='true']) {
+  color: var(--ink);
+  background: var(--soft);
+  border-bottom-color: var(--gold);
+}
+header nav button:hover {
+  color: var(--ink);
+  border-bottom-color: var(--gold);
+}
+:root :is(button, select, input, summary, a, [tabindex]):focus-visible {
+  outline-color: var(--focus);
+}
+:root.dark .swarm-wordmark {
+  background: var(--gold);
+  padding: 2px 3px 2px 5px;
+}
+:root.dark .swarm-bee {
+  filter: drop-shadow(0 0 1px #ffe2a4);
+}
+@media (max-width: 390px) {
+  header .pref-control {
+    padding-inline: 5px;
+  }
+  header #theme.theme-control {
+    font-size: 18px;
+    border: 1px solid var(--border);
+    color: var(--ink);
+    background: var(--panel);
+    min-width: 30px;
+  }
+}
+.swarm-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: inherit;
+  font:
+    800 20px/1 'Segoe UI',
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.045em;
+  text-decoration: none;
+  white-space: nowrap;
+  border-radius: 8px;
+}
+.swarm-brand:focus-visible,
+.return-home:focus-visible {
+  outline: 3px solid #be8a18;
+  outline-offset: 3px;
+}
+.swarm-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  color: #221d14;
+  line-height: 1;
+  padding: 3px 0;
+  border-radius: 5px;
+}
+.swarm-wordmark span {
+  padding: 0.07em 0.16em 0.12em;
+  border-radius: 4px;
+  color: #ffd45b;
+  background: #221d14;
+}
+.swarm-bee {
+  position: relative;
+  display: block;
+  width: 33px;
+  height: 30px;
+  flex: none;
+  transform: rotate(-18deg);
+}
+.swarm-bee::before,
+.swarm-bee::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 8px;
+  width: 11px;
+  height: 11px;
+  background: #fff0c3;
+  border: 1.5px solid #514023;
+  border-radius: 80% 50% 50% 40%;
+  transform: rotate(-28deg);
+}
+.swarm-bee::after {
+  left: 15px;
+  transform: rotate(24deg);
+}
+.swarm-bee i {
+  position: absolute;
+  z-index: 1;
+  top: 11px;
+  left: 3px;
+  width: 26px;
+  height: 16px;
+  border: 2px solid #261d12;
+  border-radius: 55% 50% 48% 55%;
+  background: linear-gradient(
+    90deg,
+    #ffc545 0 24%,
+    #261d12 24% 40%,
+    #ffc545 40% 61%,
+    #261d12 61% 76%,
+    #ffc545 76%
+  );
+}
+.swarm-bee b {
+  position: absolute;
+  z-index: 2;
+  top: 16px;
+  right: 7px;
+  width: 2.5px;
+  height: 2.5px;
+  border-radius: 50%;
+  background: #261d12;
+}
+.return-home {
+  flex: none;
+  white-space: nowrap;
+  padding: 7px 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--ink, var(--text, inherit));
+  text-decoration: none;
+  font-size: 13px;
+}
+.return-home:hover {
+  border-color: var(--focus);
+}
+@media (max-width: 600px) {
+  .swarm-brand {
+    font-size: 17px;
+    gap: 4px;
+  }
+  .swarm-bee {
+    transform: rotate(-18deg) scale(0.89);
+    transform-origin: center;
+  }
+  .return-home {
+    padding: 6px 7px;
+  }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="row">
+    <div class="workbench-lockup"><a class="swarm-brand" data-swarm-page href="RESEARCH.html">
+  <span class="swarm-bee" aria-hidden="true"><i></i><b></b></span>
+  <span class="swarm-wordmark">Swarm<span>lab</span></span>
+</a>
+ <small data-i18n="brand"></small></div>
+    <nav aria-label="Research workbench">
+      <button data-tab="team" data-i18n="team"></button>
+      <button data-tab="study" data-i18n="study"></button>
+      <button data-tab="scale" data-i18n="scale"></button>
+      <a data-swarm-page href="LAB.html" data-i18n="jobshop"></a>
+      <a data-swarm-page href="Swarmlab.html" data-i18n="traces"></a>
+    </nav>
+    <div class="actions">
+      <button class="pref-control" id="lang" lang="en">English</button>
+      <button class="pref-control theme-control" id="theme" type="button"></button>
+      <button class="primary" data-tab="new" data-i18n="new"></button>
+    </div>
+  </div>
+</header>
+<main><div id="notice" role="status"></div><div id="content"></div></main>
+<script>const swarmPreferences = (() => {
+  const languageKey = 'swarmlab-language';
+  const themeKey = 'swarmlab-theme';
+  const params = new URLSearchParams(location.search);
+  function stored(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+  function save(key, value) {
+    try {
+      localStorage.setItem(key, value);
+    } catch {}
+  }
+  const valid = (value, allowed) => (allowed.includes(value) ? value : null);
+  let language =
+    valid(params.get('lang'), ['en', 'zh']) ??
+    valid(stored(languageKey) ?? stored('marow-language'), ['en', 'zh']) ??
+    'zh';
+  let theme =
+    valid(params.get('theme'), ['light', 'dark']) ??
+    (stored(themeKey) === 'dark' ? 'dark' : 'light');
+
+  function apply() {
+    document.documentElement.lang = language === 'en' ? 'en' : 'zh-CN';
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    for (const link of document.querySelectorAll('a[data-swarm-page]')) {
+      const url = new URL(link.getAttribute('href'), location.href);
+      url.searchParams.set('lang', language);
+      url.searchParams.set('theme', theme);
+      link.href = url.href;
+    }
+  }
+  function updateURL() {
+    const url = new URL(location.href);
+    url.searchParams.set('lang', language);
+    url.searchParams.set('theme', theme);
+    // Some browsers limit history changes for file URLs. Links carry preferences independently.
+    try {
+      history.replaceState(history.state, '', url);
+    } catch {}
+    apply();
+  }
+  // Only pass enumerated view settings and numeric selections via the fragment.
+  // Drafts, free-text searches and evidence are never serialized into links.
+  function route() {
+    const [name, query] = location.hash.slice(1).split('?', 2);
+    const args = new URLSearchParams(query);
+    const integer = (key, min, max, fallback) => {
+      const value = args.get(key);
+      if (!/^\d{1,10}$/.test(value)) return fallback;
+      const n = Number(value);
+      return n >= min && n <= max ? n : fallback;
+    };
+    return { name, args, integer };
+  }
+  function fragment(name, options = {}) {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(options)) if (value != null) params.set(key, value);
+    return '#' + name + (params.size ? '?' + params : '');
+  }
+  function remember(name, options, push = false) {
+    const hash = fragment(name, options);
+    if (location.hash === hash) return;
+    try {
+      if (push) history.pushState(null, '', hash);
+      else history.replaceState(history.state, '', hash);
+    } catch {}
+  }
+  return {
+    updateURL,
+    route,
+    remember,
+    fragment,
+    get english() {
+      return language === 'en';
+    },
+    toggleLanguage() {
+      language = language === 'en' ? 'zh' : 'en';
+      save(languageKey, language);
+      updateURL();
+    },
+    toggleTheme() {
+      theme = theme === 'dark' ? 'light' : 'dark';
+      save(themeKey, theme);
+      updateURL();
+    },
+    apply,
+    themeButton(button) {
+      const labels =
+        language === 'en'
+          ? ['Switch to dark mode', 'Switch to light mode']
+          : ['切换深色模式', '切换浅色模式'];
+      button.textContent = theme === 'dark' ? '☀' : '☾';
+      button.title = labels[theme === 'dark' ? 1 : 0];
+      button.setAttribute('aria-label', button.title);
+    },
+  };
+})();
+
+const db={"jobs":{"A":[6,8,2],"B":[3,5,3],"C":[4,11,5],"D":[2,6,1],"E":[5,15,4]},"scale":{"plan":{"design":{"deadlines_ms":[150,500,1500],"group_size":16,"proposal_slots":24,"review_slots":8,"seeds":[31,47,59,83],"sizes":[128,512,2048,4096]},"missing":"No root decision at deadline yields null loss. Keep the run and report coverage.","primary":"Difference in simulated last root review completion, exact minus pooled central review, within size and seed.","provenance":"synthetic_discrete_event","schema":"marow.scale.1","secondary":"Paired coordinator queue, bytes and review work; deadline coverage and regret; fully observed selection loss.","source":"76ff0430a66616535555e69409258c9ac9e57501567e9046671fc9d5a489f096","variants":["hub","pool","exact","proxy"]},"rows":[{"agents":128,"bytes":150400,"deadlines":[{"deadline_ms":150,"regret":928,"represented":29},{"deadline_ms":500,"regret":0,"represented":104},{"deadline_ms":1500,"regret":0,"represented":128}],"final_regret":0,"finish_ms":614,"messages":128,"review_work_ms":604,"root_bytes":150400,"root_messages":128,"root_p95_wait_ms":418,"seed":31,"topology":"hub"},{"agents":128,"bytes":150400,"deadlines":[{"deadline_ms":150,"regret":0,"represented":108},{"deadline_ms":500,"regret":0,"represented":128},{"deadline_ms":1500,"regret":0,"represented":128}],"final_regret":0,"finish_ms":187,"messages":128,"review_work_ms":604,"root_bytes":150400,"root_messages":128,"root_p95_wait_ms":0,"seed":31,"topology":"pool"},{"agents":128,"bytes":151424,"deadlines":[{"deadline_ms":150,"regret":491,"represented":64},{"deadline_ms":500,"regret":0,"represented":128},{"deadline_ms":1500,"regret":0,"represented":128}],"final_regret":0,"finish_ms":222,"messages":136,"review_work_ms":628,"root_bytes":1024,"root_messages":8,"root_p95_wait_ms":0,"seed":31,"topology":"exact"},{"agents":128,"bytes":151424,"deadlines":[{"deadline_ms":150,"regret":633,"represented":64},{"deadline_ms":500,"regret":0,"represented":128},{"deadline_ms":1500,"regret":0,"represented":128}],"final_regret":0,"finish_ms":222,"messages":136,"review_work_ms":628,"root_bytes":1024,"root_messages":8,"root_p95_wait_ms":0,"seed":31,"topology":"proxy"},{"agents":128,"bytes":143488,"deadlines":[{"deadline_ms":150,"regret":137,"represented":31},{"deadline_ms":500,"regret":0,"represented":109},{"deadline_ms":1500,"regret":0,"represented":128}],"final_regret":0,"finish_ms":593,"messages":128,"review_work_ms":583,"root_bytes":143488,"root_messages":128,"root_p95_wait_ms":373,"seed":47,"topology":"hub"},{"agents":128,"bytes":143488,"deadlines":[{"deadline_ms":150,"regret":0,"represented":96},{"deadline_ms":500,"regret":0,"represented":128},{"deadline_ms":1500,"regret":0,"represented":128}],"final_regret":0,"finish_ms":210,"messages":128,"review_work_ms":583,"root_bytes":143488,"root_messages":128,"root_p95_wait_ms":0,"seed":47,"topology":"pool"},{"agents":128,"bytes":144512,"deadlines":[{"deadline_ms":150,"regret":137,"represented":64},{"deadline_ms":500,"regret":0,"represented":128},{"deadline_ms":1500,"regret":0,"represented":128}],"final_regret":0,"finish_ms":237,"messages":136,"review_work_ms":607,"root_bytes":1024,"root_messages":8,"root_p95_wait_ms":0,"seed":47,"topology":"exact"},{"agents":128,"bytes":144512,"deadlines":[{"deadline_ms":150,"regret":236,"represented":64},{"deadline_ms":500,"regret":236,"represented":128},{"deadline_ms":1500,"regret":236,"represented":128}],"final_regret":236,"finish_ms":237,"messages":136,"review_work_ms":607,"root_bytes":1024,"root_messages":8,"root_p95_wait_ms":0,"seed":47,"topology":"proxy"},{"agents":128,"bytes":149120,"deadlines":[{"deadline_ms":150,"regret":163,"represented":29},{"deadline_ms":500,"regret":0,"represented":106},{"deadline_ms":1500,"regret":0,"represented":128}],"final_regret":0,"finish_ms":601,"messages":128,"review_work_ms":588,"root_bytes":149120,"root_messages":128,"root_p95_wait_ms":401,"seed":59,"topology":"hub"},{"agents":128,"bytes":149120,"deadlines":[{"deadline_ms":150,"regret":0,"represented":100},{"deadline_ms":500,"regret":0,"represented":128},{"deadline_ms":1500,"regret":0,"represented":128}],"final_regret":0,"finish_ms":200,"messages":128,"review_work_ms":588,"root_bytes":149120,"root_messages":128,"root_p95_wait_ms":0,"seed":59,"topology":"pool"},{"agents":128,"bytes":150144,"deadlines":[{"deadline_ms":150,"regret":0,"represented":64},{"deadline_ms":500,"regret":0,"represented":128},{"deadline_ms":1500,"regret":0,"represented":128}],"final_regret":0,"finish_ms":226,"messages":136,"review_work_ms":612,"root_bytes":1024,"root_messages":8,"root_p95_wait_ms":0,"seed":59,"topology":"exact"},{"agents":128,"bytes":150144,"deadlines":[{"deadline_ms":150,"regret":203,"represented":64},{"deadline_ms":500,"regret":203,"represented":128},{"deadline_ms":1500,"regret":203,"represented":128}],"final_regret":203,"finish_ms":226,"messages":136,"review_work_ms":612,"root_bytes":1024,"root_messages":8,"root_p95_wait_ms":0,"seed":59,"topology":"proxy"},{"agents":128,"bytes":149504,"deadlines":[{"deadline_ms":150,"regret":187,"represented":31},{"deadline_ms":500,"regret":0,"represented":105},{"deadline_ms":1500,"regret":0,"represented":128}],"final_regret":0,"finish_ms":608,"messages":128,"review_work_ms":598,"root_bytes":149504,"root_messages":128,"root_p95_wait_ms":401,"seed":83,"topology":"hub"},{"agents":128,"bytes":149504,"deadlines":[{"deadline_ms":150,"regret":0,"represented":105},{"deadline_ms":500,"regret":0,"represented":128},{"deadline_ms":1500,"regret":0,"represented":128}],"final_regret":0,"finish_ms":194,"messages":128,"review_work_ms":598,"root_bytes":149504,"root_messages":128,"root_p95_wait_ms":0,"seed":83,"topology":"pool"},{"agents":128,"bytes":150528,"deadlines":[{"deadline_ms":150,"regret":187,"represented":64},{"deadline_ms":500,"regret":0,"represented":128},{"deadline_ms":1500,"regret":0,"represented":128}],"final_regret":0,"finish_ms":228,"messages":136,"review_work_ms":622,"root_bytes":1024,"root_messages":8,"root_p95_wait_ms":0,"seed":83,"topology":"exact"},{"agents":128,"bytes":150528,"deadlines":[{"deadline_ms":150,"regret":425,"represented":64},{"deadline_ms":500,"regret":0,"represented":128},{"deadline_ms":1500,"regret":0,"represented":128}],"final_regret":0,"finish_ms":228,"messages":136,"review_work_ms":622,"root_bytes":1024,"root_messages":8,"root_p95_wait_ms":0,"seed":83,"topology":"proxy"},{"agents":512,"bytes":586752,"deadlines":[{"deadline_ms":150,"regret":979,"represented":29},{"deadline_ms":500,"regret":51,"represented":104},{"deadline_ms":1500,"regret":0,"represented":322}],"final_regret":0,"finish_ms":2376,"messages":512,"review_work_ms":2366,"root_bytes":586752,"root_messages":512,"root_p95_wait_ms":1613,"seed":31,"topology":"hub"},{"agents":512,"bytes":586752,"deadlines":[{"deadline_ms":150,"regret":51,"represented":108},{"deadline_ms":500,"regret":0,"represented":368},{"deadline_ms":1500,"regret":0,"represented":512}],"final_regret":0,"finish_ms":699,"messages":512,"review_work_ms":2366,"root_bytes":586752,"root_messages":512,"root_p95_wait_ms":0,"seed":31,"topology":"pool"},{"agents":512,"bytes":590848,"deadlines":[{"deadline_ms":150,"regret":542,"represented":64},{"deadline_ms":500,"regret":0,"represented":336},{"deadline_ms":1500,"regret":0,"represented":512}],"final_regret":0,"finish_ms":715,"messages":544,"review_work_ms":2462,"root_bytes":4096,"root_messages":32,"root_p95_wait_ms":0,"seed":31,"topology":"exact"},{"agents":512,"bytes":590848,"deadlines":[{"deadline_ms":150,"regret":684,"represented":64},{"deadline_ms":500,"regret":0,"represented":336},{"deadline_ms":1500,"regret":0,"represented":512}],"final_regret":0,"finish_ms":715,"messages":544,"review_work_ms":2462,"root_bytes":4096,"root_messages":32,"root_p95_wait_ms":0,"seed":31,"topology":"proxy"},{"agents":512,"bytes":587136,"deadlines":[{"deadline_ms":150,"regret":137,"represented":31},{"deadline_ms":500,"regret":0,"represented":109},{"deadline_ms":1500,"regret":0,"represented":322}],"final_regret":0,"finish_ms":2371,"messages":512,"review_work_ms":2361,"root_bytes":587136,"root_messages":512,"root_p95_wait_ms":1606,"seed":47,"topology":"hub"},{"agents":512,"bytes":587136,"deadlines":[{"deadline_ms":150,"regret":0,"represented":96},{"deadline_ms":500,"regret":0,"represented":366},{"deadline_ms":1500,"regret":0,"represented":512}],"final_regret":0,"finish_ms":698,"messages":512,"review_work_ms":2361,"root_bytes":587136,"root_messages":512,"root_p95_wait_ms":0,"seed":47,"topology":"pool"},{"agents":512,"bytes":591232,"deadlines":[{"deadline_ms":150,"regret":137,"represented":64},{"deadline_ms":500,"regret":0,"represented":320},{"deadline_ms":1500,"regret":0,"represented":512}],"final_regret":0,"finish_ms":725,"messages":544,"review_work_ms":2457,"root_bytes":4096,"root_messages":32,"root_p95_wait_ms":0,"seed":47,"topology":"exact"},{"agents":512,"bytes":591232,"deadlines":[{"deadline_ms":150,"regret":236,"represented":64},{"deadline_ms":500,"regret":45,"represented":320},{"deadline_ms":1500,"regret":21,"represented":512}],"final_regret":21,"finish_ms":725,"messages":544,"review_work_ms":2457,"root_bytes":4096,"root_messages":32,"root_p95_wait_ms":0,"seed":47,"topology":"proxy"},{"agents":512,"bytes":609408,"deadlines":[{"deadline_ms":150,"regret":173,"represented":29},{"deadline_ms":500,"regret":10,"represented":106},{"deadline_ms":1500,"regret":0,"represented":320}],"final_regret":0,"finish_ms":2403,"messages":512,"review_work_ms":2390,"root_bytes":609408,"root_messages":512,"root_p95_wait_ms":1644,"seed":59,"topology":"hub"},{"agents":512,"bytes":609408,"deadlines":[{"deadline_ms":150,"regret":10,"represented":100},{"deadline_ms":500,"regret":0,"represented":381},{"deadline_ms":1500,"regret":0,"represented":512}],"final_regret":0,"finish_ms":686,"messages":512,"review_work_ms":2390,"root_bytes":609408,"root_messages":512,"root_p95_wait_ms":0,"seed":59,"topology":"pool"},{"agents":512,"bytes":613504,"deadlines":[{"deadline_ms":150,"regret":10,"represented":64},{"deadline_ms":500,"regret":0,"represented":336},{"deadline_ms":1500,"regret":0,"represented":512}],"final_regret":0,"finish_ms":723,"messages":544,"review_work_ms":2486,"root_bytes":4096,"root_messages":32,"root_p95_wait_ms":0,"seed":59,"topology":"exact"},{"agents":512,"bytes":613504,"deadlines":[{"deadline_ms":150,"regret":213,"represented":64},{"deadline_ms":500,"regret":0,"represented":336},{"deadline_ms":1500,"regret":0,"represented":512}],"final_regret":0,"finish_ms":723,"messages":544,"review_work_ms":2486,"root_bytes":4096,"root_messages":32,"root_p95_wait_ms":0,"seed":59,"topology":"proxy"},{"agents":512,"bytes":589184,"deadlines":[{"deadline_ms":150,"regret":306,"represented":31},{"deadline_ms":500,"regret":119,"represented":105},{"deadline_ms":1500,"regret":0,"represented":321}],"final_regret":0,"finish_ms":2365,"messages":512,"review_work_ms":2355,"root_bytes":589184,"root_messages":512,"root_p95_wait_ms":1591,"seed":83,"topology":"hub"},{"agents":512,"bytes":589184,"deadlines":[{"deadline_ms":150,"regret":119,"represented":105},{"deadline_ms":500,"regret":0,"represented":361},{"deadline_ms":1500,"regret":0,"represented":512}],"final_regret":0,"finish_ms":712,"messages":512,"review_work_ms":2355,"root_bytes":589184,"root_messages":512,"root_p95_wait_ms":0,"seed":83,"topology":"pool"},{"agents":512,"bytes":593280,"deadlines":[{"deadline_ms":150,"regret":306,"represented":64},{"deadline_ms":500,"regret":0,"represented":320},{"deadline_ms":1500,"regret":0,"represented":512}],"final_regret":0,"finish_ms":739,"messages":544,"review_work_ms":2451,"root_bytes":4096,"root_messages":32,"root_p95_wait_ms":0,"seed":83,"topology":"exact"},{"agents":512,"bytes":593280,"deadlines":[{"deadline_ms":150,"regret":544,"represented":64},{"deadline_ms":500,"regret":23,"represented":320},{"deadline_ms":1500,"regret":23,"represented":512}],"final_regret":23,"finish_ms":739,"messages":544,"review_work_ms":2451,"root_bytes":4096,"root_messages":32,"root_p95_wait_ms":0,"seed":83,"topology":"proxy"},{"agents":2048,"bytes":2391168,"deadlines":[{"deadline_ms":150,"regret":980,"represented":29},{"deadline_ms":500,"regret":52,"represented":104},{"deadline_ms":1500,"regret":1,"represented":322}],"final_regret":0,"finish_ms":9489,"messages":2048,"review_work_ms":9479,"root_bytes":2391168,"root_messages":2048,"root_p95_wait_ms":6527,"seed":31,"topology":"hub"},{"agents":2048,"bytes":2391168,"deadlines":[{"deadline_ms":150,"regret":52,"represented":108},{"deadline_ms":500,"regret":1,"represented":368},{"deadline_ms":1500,"regret":0,"represented":1172}],"final_regret":0,"finish_ms":2642,"messages":2048,"review_work_ms":9479,"root_bytes":2391168,"root_messages":2048,"root_p95_wait_ms":0,"seed":31,"topology":"pool"},{"agents":2048,"bytes":2407552,"deadlines":[{"deadline_ms":150,"regret":543,"represented":64},{"deadline_ms":500,"regret":1,"represented":336},{"deadline_ms":1500,"regret":0,"represented":1136}],"final_regret":0,"finish_ms":2669,"messages":2176,"review_work_ms":9863,"root_bytes":16384,"root_messages":128,"root_p95_wait_ms":0,"seed":31,"topology":"exact"},{"agents":2048,"bytes":2407552,"deadlines":[{"deadline_ms":150,"regret":685,"represented":64},{"deadline_ms":500,"regret":1,"represented":336},{"deadline_ms":1500,"regret":1,"represented":1136}],"final_regret":1,"finish_ms":2669,"messages":2176,"review_work_ms":9863,"root_bytes":16384,"root_messages":128,"root_p95_wait_ms":0,"seed":31,"topology":"proxy"},{"agents":2048,"bytes":2312960,"deadlines":[{"deadline_ms":150,"regret":137,"represented":31},{"deadline_ms":500,"regret":0,"represented":109},{"deadline_ms":1500,"regret":0,"represented":322}],"final_regret":0,"finish_ms":9360,"messages":2048,"review_work_ms":9350,"root_bytes":2312960,"root_messages":2048,"root_p95_wait_ms":6326,"seed":47,"topology":"hub"},{"agents":2048,"bytes":2312960,"deadlines":[{"deadline_ms":150,"regret":0,"represented":96},{"deadline_ms":500,"regret":0,"represented":366},{"deadline_ms":1500,"regret":0,"represented":1153}],"final_regret":0,"finish_ms":2699,"messages":2048,"review_work_ms":9350,"root_bytes":2312960,"root_messages":2048,"root_p95_wait_ms":0,"seed":47,"topology":"pool"},{"agents":2048,"bytes":2329344,"deadlines":[{"deadline_ms":150,"regret":137,"represented":64},{"deadline_ms":500,"regret":0,"represented":320},{"deadline_ms":1500,"regret":0,"represented":1104}],"final_regret":0,"finish_ms":2724,"messages":2176,"review_work_ms":9734,"root_bytes":16384,"root_messages":128,"root_p95_wait_ms":0,"seed":47,"topology":"exact"},{"agents":2048,"bytes":2329344,"deadlines":[{"deadline_ms":150,"regret":236,"represented":64},{"deadline_ms":500,"regret":45,"represented":320},{"deadline_ms":1500,"regret":1,"represented":1104}],"final_regret":1,"finish_ms":2724,"messages":2176,"review_work_ms":9734,"root_bytes":16384,"root_messages":128,"root_p95_wait_ms":0,"seed":47,"topology":"proxy"},{"agents":2048,"bytes":2406144,"deadlines":[{"deadline_ms":150,"regret":173,"represented":29},{"deadline_ms":500,"regret":10,"represented":106},{"deadline_ms":1500,"regret":0,"represented":320}],"final_regret":0,"finish_ms":9519,"messages":2048,"review_work_ms":9506,"root_bytes":2406144,"root_messages":2048,"root_p95_wait_ms":6458,"seed":59,"topology":"hub"},{"agents":2048,"bytes":2406144,"deadlines":[{"deadline_ms":150,"regret":10,"represented":100},{"deadline_ms":500,"regret":0,"represented":381},{"deadline_ms":1500,"regret":0,"represented":1138}],"final_regret":0,"finish_ms":2691,"messages":2048,"review_work_ms":9506,"root_bytes":2406144,"root_messages":2048,"root_p95_wait_ms":0,"seed":59,"topology":"pool"},{"agents":2048,"bytes":2422528,"deadlines":[{"deadline_ms":150,"regret":10,"represented":64},{"deadline_ms":500,"regret":0,"represented":336},{"deadline_ms":1500,"regret":0,"represented":1104}],"final_regret":0,"finish_ms":2744,"messages":2176,"review_work_ms":9890,"root_bytes":16384,"root_messages":128,"root_p95_wait_ms":0,"seed":59,"topology":"exact"},{"agents":2048,"bytes":2422528,"deadlines":[{"deadline_ms":150,"regret":213,"represented":64},{"deadline_ms":500,"regret":0,"represented":336},{"deadline_ms":1500,"regret":0,"represented":1104}],"final_regret":0,"finish_ms":2744,"messages":2176,"review_work_ms":9890,"root_bytes":16384,"root_messages":128,"root_p95_wait_ms":0,"seed":59,"topology":"proxy"},{"agents":2048,"bytes":2373632,"deadlines":[{"deadline_ms":150,"regret":323,"represented":31},{"deadline_ms":500,"regret":136,"represented":105},{"deadline_ms":1500,"regret":17,"represented":321}],"final_regret":0,"finish_ms":9447,"messages":2048,"review_work_ms":9437,"root_bytes":2373632,"root_messages":2048,"root_p95_wait_ms":6409,"seed":83,"topology":"hub"},{"agents":2048,"bytes":2373632,"deadlines":[{"deadline_ms":150,"regret":136,"represented":105},{"deadline_ms":500,"regret":17,"represented":361},{"deadline_ms":1500,"regret":17,"represented":1133}],"final_regret":0,"finish_ms":2697,"messages":2048,"review_work_ms":9437,"root_bytes":2373632,"root_messages":2048,"root_p95_wait_ms":0,"seed":83,"topology":"pool"},{"agents":2048,"bytes":2390016,"deadlines":[{"deadline_ms":150,"regret":323,"represented":64},{"deadline_ms":500,"regret":17,"represented":320},{"deadline_ms":1500,"regret":17,"represented":1088}],"final_regret":0,"finish_ms":2735,"messages":2176,"review_work_ms":9821,"root_bytes":16384,"root_messages":128,"root_p95_wait_ms":0,"seed":83,"topology":"exact"},{"agents":2048,"bytes":2390016,"deadlines":[{"deadline_ms":150,"regret":561,"represented":64},{"deadline_ms":500,"regret":40,"represented":320},{"deadline_ms":1500,"regret":40,"represented":1088}],"final_regret":2,"finish_ms":2735,"messages":2176,"review_work_ms":9821,"root_bytes":16384,"root_messages":128,"root_p95_wait_ms":0,"seed":83,"topology":"proxy"},{"agents":4096,"bytes":4758272,"deadlines":[{"deadline_ms":150,"regret":983,"represented":29},{"deadline_ms":500,"regret":55,"represented":104},{"deadline_ms":1500,"regret":4,"represented":322}],"final_regret":0,"finish_ms":18937,"messages":4096,"review_work_ms":18927,"root_bytes":4758272,"root_messages":4096,"root_p95_wait_ms":12990,"seed":31,"topology":"hub"},{"agents":4096,"bytes":4758272,"deadlines":[{"deadline_ms":150,"regret":55,"represented":108},{"deadline_ms":500,"regret":4,"represented":368},{"deadline_ms":1500,"regret":3,"represented":1172}],"final_regret":0,"finish_ms":5289,"messages":4096,"review_work_ms":18927,"root_bytes":4758272,"root_messages":4096,"root_p95_wait_ms":0,"seed":31,"topology":"pool"},{"agents":4096,"bytes":4791040,"deadlines":[{"deadline_ms":150,"regret":546,"represented":64},{"deadline_ms":500,"regret":4,"represented":336},{"deadline_ms":1500,"regret":3,"represented":1136}],"final_regret":0,"finish_ms":5320,"messages":4352,"review_work_ms":19695,"root_bytes":32768,"root_messages":256,"root_p95_wait_ms":0,"seed":31,"topology":"exact"},{"agents":4096,"bytes":4791040,"deadlines":[{"deadline_ms":150,"regret":688,"represented":64},{"deadline_ms":500,"regret":4,"represented":336},{"deadline_ms":1500,"regret":4,"represented":1136}],"final_regret":4,"finish_ms":5320,"messages":4352,"review_work_ms":19695,"root_bytes":32768,"root_messages":256,"root_p95_wait_ms":0,"seed":31,"topology":"proxy"},{"agents":4096,"bytes":4663936,"deadlines":[{"deadline_ms":150,"regret":145,"represented":31},{"deadline_ms":500,"regret":8,"represented":109},{"deadline_ms":1500,"regret":8,"represented":322}],"final_regret":0,"finish_ms":18774,"messages":4096,"review_work_ms":18764,"root_bytes":4663936,"root_messages":4096,"root_p95_wait_ms":12739,"seed":47,"topology":"hub"},{"agents":4096,"bytes":4663936,"deadlines":[{"deadline_ms":150,"regret":8,"represented":96},{"deadline_ms":500,"regret":8,"represented":366},{"deadline_ms":1500,"regret":8,"represented":1153}],"final_regret":0,"finish_ms":5370,"messages":4096,"review_work_ms":18764,"root_bytes":4663936,"root_messages":4096,"root_p95_wait_ms":0,"seed":47,"topology":"pool"},{"agents":4096,"bytes":4696704,"deadlines":[{"deadline_ms":150,"regret":145,"represented":64},{"deadline_ms":500,"regret":8,"represented":320},{"deadline_ms":1500,"regret":8,"represented":1104}],"final_regret":0,"finish_ms":5404,"messages":4352,"review_work_ms":19532,"root_bytes":32768,"root_messages":256,"root_p95_wait_ms":0,"seed":47,"topology":"exact"},{"agents":4096,"bytes":4696704,"deadlines":[{"deadline_ms":150,"regret":244,"represented":64},{"deadline_ms":500,"regret":53,"represented":320},{"deadline_ms":1500,"regret":9,"represented":1104}],"final_regret":9,"finish_ms":5404,"messages":4352,"review_work_ms":19532,"root_bytes":32768,"root_messages":256,"root_p95_wait_ms":0,"seed":47,"topology":"proxy"},{"agents":4096,"bytes":4786176,"deadlines":[{"deadline_ms":150,"regret":173,"represented":29},{"deadline_ms":500,"regret":10,"represented":106},{"deadline_ms":1500,"regret":0,"represented":320}],"final_regret":0,"finish_ms":18986,"messages":4096,"review_work_ms":18973,"root_bytes":4786176,"root_messages":4096,"root_p95_wait_ms":12982,"seed":59,"topology":"hub"},{"agents":4096,"bytes":4786176,"deadlines":[{"deadline_ms":150,"regret":10,"represented":100},{"deadline_ms":500,"regret":0,"represented":381},{"deadline_ms":1500,"regret":0,"represented":1138}],"final_regret":0,"finish_ms":5313,"messages":4096,"review_work_ms":18973,"root_bytes":4786176,"root_messages":4096,"root_p95_wait_ms":0,"seed":59,"topology":"pool"},{"agents":4096,"bytes":4818944,"deadlines":[{"deadline_ms":150,"regret":10,"represented":64},{"deadline_ms":500,"regret":0,"represented":336},{"deadline_ms":1500,"regret":0,"represented":1104}],"final_regret":0,"finish_ms":5345,"messages":4352,"review_work_ms":19741,"root_bytes":32768,"root_messages":256,"root_p95_wait_ms":0,"seed":59,"topology":"exact"},{"agents":4096,"bytes":4818944,"deadlines":[{"deadline_ms":150,"regret":213,"represented":64},{"deadline_ms":500,"regret":0,"represented":336},{"deadline_ms":1500,"regret":0,"represented":1104}],"final_regret":0,"finish_ms":5345,"messages":4352,"review_work_ms":19741,"root_bytes":32768,"root_messages":256,"root_p95_wait_ms":0,"seed":59,"topology":"proxy"},{"agents":4096,"bytes":4771200,"deadlines":[{"deadline_ms":150,"regret":324,"represented":31},{"deadline_ms":500,"regret":137,"represented":105},{"deadline_ms":1500,"regret":18,"represented":321}],"final_regret":0,"finish_ms":18945,"messages":4096,"review_work_ms":18935,"root_bytes":4771200,"root_messages":4096,"root_p95_wait_ms":12925,"seed":83,"topology":"hub"},{"agents":4096,"bytes":4771200,"deadlines":[{"deadline_ms":150,"regret":137,"represented":105},{"deadline_ms":500,"regret":18,"represented":361},{"deadline_ms":1500,"regret":18,"represented":1133}],"final_regret":0,"finish_ms":5382,"messages":4096,"review_work_ms":18935,"root_bytes":4771200,"root_messages":4096,"root_p95_wait_ms":0,"seed":83,"topology":"pool"},{"agents":4096,"bytes":4803968,"deadlines":[{"deadline_ms":150,"regret":324,"represented":64},{"deadline_ms":500,"regret":18,"represented":320},{"deadline_ms":1500,"regret":18,"represented":1088}],"final_regret":0,"finish_ms":5414,"messages":4352,"review_work_ms":19703,"root_bytes":32768,"root_messages":256,"root_p95_wait_ms":0,"seed":83,"topology":"exact"},{"agents":4096,"bytes":4803968,"deadlines":[{"deadline_ms":150,"regret":562,"represented":64},{"deadline_ms":500,"regret":41,"represented":320},{"deadline_ms":1500,"regret":41,"represented":1088}],"final_regret":0,"finish_ms":5414,"messages":4352,"review_work_ms":19703,"root_bytes":32768,"root_messages":256,"root_p95_wait_ms":0,"seed":83,"topology":"proxy"}],"sha":"00b2ceca4efc60a2ad55fff29564b8c5f78908afc641bb3e0454e1a406fca000"},"studies":[{"archive_sha256":"7562483928aaba020f4144dfaa3b07394dbf6afdd91401380839f05473876f0f","doc":{"analysis":{"deadlines_ms":[100,500,1000],"fractions":[25,100],"target_gap":20},"estimand":"Equal-weight mean 100*(tail-fifo)/optimum in percentage points at primary_pct of total evaluations. Negative favors tail.","interruption":"Resume missing pairs in original order. Retain abandoned starts. Reject partial analysis.","missing":"Only jointly observed pairs contribute. Count every missing side. No imputation. Report null if empty.","order":[["ft10",101,["fifo","tail"]],["la16",101,["tail","fifo"]],["abz5",101,["fifo","tail"]],["ft06",101,["tail","fifo"]],["ft10",103,["tail","fifo"]],["la16",103,["fifo","tail"]],["abz5",103,["tail","fifo"]],["ft06",103,["fifo","tail"]],["ft10",107,["fifo","tail"]],["la16",107,["tail","fifo"]],["abz5",107,["fifo","tail"]],["ft06",107,["tail","fifo"]],["ft10",109,["tail","fifo"]],["la16",109,["fifo","tail"]],["abz5",109,["tail","fifo"]],["ft06",109,["fifo","tail"]]],"plan":{"agents":128,"cases":["ft10","la16","abz5","ft06"],"code":"18274e2de8018ebf43e1207799b71f22771022e90e47e42f5fb3985900e82b66","data":"3958e22c1ae9fe45836101aabcaee58c10ce1735ec39fbfaff9efbc99268a68a","environment":{"cpu_resolution_s":1e-07,"cpus":8,"os":"Windows","perf_resolution_s":1e-07,"python":"3.12.3","start":"spawn"},"explore":10,"layers":4,"policies":["fifo","tail"],"schema":"marow.lab.1","seeds":[101,103,107,109],"workers":1},"primary_pct":25,"schema":"marow.protocol.1","secondary":"100% and wall deadlines in ms are descriptive only. No population inference.","sources":{"__init__.py":"3c55b8c89b1632fd258271557f11d97e19f249cd7ec8eb8fcf5661186762a791","compare.py":"20ea74477e3c71f94512a7d911fd28905bced008e05f118c788f70925f2c3ea5","evidence.py":"48751a06466a29d1fc681e57856b443ad713806d2ad4f92d3caef742589c5c25","jobshop.json":"3958e22c1ae9fe45836101aabcaee58c10ce1735ec39fbfaff9efbc99268a68a","jobshop.py":"3b03e17cfacbd745bfe4fe29847627a5fb80a40d89df1960ead28793bf7da925","lab.py":"bd0edb1f0fd92054105d20da602d9bc6ddb91f4e720e90a4befb9671a8258265","protocol.py":"fdbb42caca3db626029b9657974fc07257f2b20ea2809b9a8d833400512624da"}},"raw":"{\"analysis\":{\"deadlines_ms\":[100,500,1000],\"fractions\":[25,100],\"target_gap\":20},\"estimand\":\"Equal-weight mean 100*(tail-fifo)/optimum in percentage points at primary_pct of total evaluations. Negative favors tail.\",\"interruption\":\"Resume missing pairs in original order. Retain abandoned starts. Reject partial analysis.\",\"missing\":\"Only jointly observed pairs contribute. Count every missing side. No imputation. Report null if empty.\",\"order\":[[\"ft10\",101,[\"fifo\",\"tail\"]],[\"la16\",101,[\"tail\",\"fifo\"]],[\"abz5\",101,[\"fifo\",\"tail\"]],[\"ft06\",101,[\"tail\",\"fifo\"]],[\"ft10\",103,[\"tail\",\"fifo\"]],[\"la16\",103,[\"fifo\",\"tail\"]],[\"abz5\",103,[\"tail\",\"fifo\"]],[\"ft06\",103,[\"fifo\",\"tail\"]],[\"ft10\",107,[\"fifo\",\"tail\"]],[\"la16\",107,[\"tail\",\"fifo\"]],[\"abz5\",107,[\"fifo\",\"tail\"]],[\"ft06\",107,[\"tail\",\"fifo\"]],[\"ft10\",109,[\"tail\",\"fifo\"]],[\"la16\",109,[\"fifo\",\"tail\"]],[\"abz5\",109,[\"tail\",\"fifo\"]],[\"ft06\",109,[\"fifo\",\"tail\"]]],\"plan\":{\"agents\":128,\"cases\":[\"ft10\",\"la16\",\"abz5\",\"ft06\"],\"code\":\"18274e2de8018ebf43e1207799b71f22771022e90e47e42f5fb3985900e82b66\",\"data\":\"3958e22c1ae9fe45836101aabcaee58c10ce1735ec39fbfaff9efbc99268a68a\",\"environment\":{\"cpu_resolution_s\":1e-07,\"cpus\":8,\"os\":\"Windows\",\"perf_resolution_s\":1e-07,\"python\":\"3.12.3\",\"start\":\"spawn\"},\"explore\":10,\"layers\":4,\"policies\":[\"fifo\",\"tail\"],\"schema\":\"marow.lab.1\",\"seeds\":[101,103,107,109],\"workers\":1},\"primary_pct\":25,\"schema\":\"marow.protocol.1\",\"secondary\":\"100% and wall deadlines in ms are descriptive only. No population inference.\",\"sources\":{\"__init__.py\":\"3c55b8c89b1632fd258271557f11d97e19f249cd7ec8eb8fcf5661186762a791\",\"compare.py\":\"20ea74477e3c71f94512a7d911fd28905bced008e05f118c788f70925f2c3ea5\",\"evidence.py\":\"48751a06466a29d1fc681e57856b443ad713806d2ad4f92d3caef742589c5c25\",\"jobshop.json\":\"3958e22c1ae9fe45836101aabcaee58c10ce1735ec39fbfaff9efbc99268a68a\",\"jobshop.py\":\"3b03e17cfacbd745bfe4fe29847627a5fb80a40d89df1960ead28793bf7da925\",\"lab.py\":\"bd0edb1f0fd92054105d20da602d9bc6ddb91f4e720e90a4befb9671a8258265\",\"protocol.py\":\"fdbb42caca3db626029b9657974fc07257f2b20ea2809b9a8d833400512624da\"}}","result":{"both":16,"mean_pp":-0.25756531184068177,"missing_fifo":0,"missing_tail":0,"pairs":[{"cap":485,"case":"ft10","delta_pp":0.0,"fifo":1255,"fifo_spent":480,"first":"fifo","optimum":930,"seed":101,"tail":1255,"tail_spent":469},{"cap":485,"case":"la16","delta_pp":0.0,"fifo":1144,"fifo_spent":480,"first":"tail","optimum":945,"seed":101,"tail":1144,"tail_spent":469},{"cap":485,"case":"abz5","delta_pp":1.7828200972447326,"fifo":1395,"fifo_spent":480,"first":"fifo","optimum":1234,"seed":101,"tail":1417,"tail_spent":469},{"cap":485,"case":"ft06","delta_pp":0.0,"fifo":59,"fifo_spent":480,"first":"tail","optimum":55,"seed":101,"tail":59,"tail_spent":469},{"cap":495,"case":"ft10","delta_pp":1.935483870967742,"fifo":1216,"fifo_spent":484,"first":"tail","optimum":930,"seed":103,"tail":1234,"tail_spent":495},{"cap":495,"case":"la16","delta_pp":2.5396825396825395,"fifo":1113,"fifo_spent":484,"first":"fifo","optimum":945,"seed":103,"tail":1137,"tail_spent":495},{"cap":495,"case":"abz5","delta_pp":0.0,"fifo":1392,"fifo_spent":484,"first":"tail","optimum":1234,"seed":103,"tail":1392,"tail_spent":495},{"cap":495,"case":"ft06","delta_pp":0.0,"fifo":59,"fifo_spent":484,"first":"fifo","optimum":55,"seed":103,"tail":59,"tail_spent":495},{"cap":456,"case":"ft10","delta_pp":0.10752688172043011,"fifo":1248,"fifo_spent":450,"first":"fifo","optimum":930,"seed":107,"tail":1249,"tail_spent":454},{"cap":456,"case":"la16","delta_pp":0.0,"fifo":1144,"fifo_spent":450,"first":"tail","optimum":945,"seed":107,"tail":1144,"tail_spent":454},{"cap":456,"case":"abz5","delta_pp":-1.7017828200972447,"fifo":1434,"fifo_spent":450,"first":"fifo","optimum":1234,"seed":107,"tail":1413,"tail_spent":454},{"cap":456,"case":"ft06","delta_pp":0.0,"fifo":59,"fifo_spent":450,"first":"tail","optimum":55,"seed":107,"tail":59,"tail_spent":454},{"cap":456,"case":"ft10","delta_pp":-6.774193548387097,"fifo":1280,"fifo_spent":450,"first":"tail","optimum":930,"seed":109,"tail":1217,"tail_spent":441},{"cap":456,"case":"la16","delta_pp":-2.0105820105820107,"fifo":1144,"fifo_spent":450,"first":"fifo","optimum":945,"seed":109,"tail":1125,"tail_spent":441},{"cap":456,"case":"abz5","delta_pp":0.0,"fifo":1417,"fifo_spent":450,"first":"tail","optimum":1234,"seed":109,"tail":1417,"tail_spent":441},{"cap":456,"case":"ft06","delta_pp":0.0,"fifo":59,"fifo_spent":450,"first":"fifo","optimum":55,"seed":109,"tail":59,"tail_spent":441}],"planned":16,"protocol":"87ec82b55089e5498d3f785f9f83bd1dae0a5326beb79c2d50c889bd1407c4de"},"sha":"87ec82b55089e5498d3f785f9f83bd1dae0a5326beb79c2d50c889bd1407c4de","status":"done","url":"datasets/frozen-1.zip"},{"archive_sha256":"d01d3856d4bcc673474e7174896963354444a93ed22b90f2ecca9b10ab0530b0","doc":{"analysis":{"deadlines_ms":[100,500,1000],"fractions":[25,100],"target_gap":20},"estimand":"Equal-weight mean 100*(tail-fifo)/optimum in percentage points at primary_pct of total evaluations. Negative favors tail.","interruption":"Resume missing pairs in original order. Retain abandoned starts. Reject partial analysis.","missing":"Only jointly observed pairs contribute. Count every missing side. No imputation. Report null if empty.","order":[["ft10",101,["fifo","tail"]],["la16",101,["tail","fifo"]],["abz5",101,["fifo","tail"]],["ft06",101,["tail","fifo"]],["ft10",103,["tail","fifo"]],["la16",103,["fifo","tail"]],["abz5",103,["tail","fifo"]],["ft06",103,["fifo","tail"]],["ft10",107,["fifo","tail"]],["la16",107,["tail","fifo"]],["abz5",107,["fifo","tail"]],["ft06",107,["tail","fifo"]],["ft10",109,["tail","fifo"]],["la16",109,["fifo","tail"]],["abz5",109,["tail","fifo"]],["ft06",109,["fifo","tail"]]],"plan":{"agents":128,"cases":["ft10","la16","abz5","ft06"],"code":"18274e2de8018ebf43e1207799b71f22771022e90e47e42f5fb3985900e82b66","data":"3958e22c1ae9fe45836101aabcaee58c10ce1735ec39fbfaff9efbc99268a68a","environment":{"cpu_resolution_s":1e-07,"cpus":8,"os":"Windows","perf_resolution_s":1e-07,"python":"3.12.3","start":"spawn"},"explore":10,"layers":4,"policies":["fifo","tail"],"schema":"marow.lab.1","seeds":[101,103,107,109],"workers":4},"primary_pct":25,"schema":"marow.protocol.1","secondary":"100% and wall deadlines in ms are descriptive only. No population inference.","sources":{"__init__.py":"3c55b8c89b1632fd258271557f11d97e19f249cd7ec8eb8fcf5661186762a791","compare.py":"20ea74477e3c71f94512a7d911fd28905bced008e05f118c788f70925f2c3ea5","evidence.py":"48751a06466a29d1fc681e57856b443ad713806d2ad4f92d3caef742589c5c25","jobshop.json":"3958e22c1ae9fe45836101aabcaee58c10ce1735ec39fbfaff9efbc99268a68a","jobshop.py":"3b03e17cfacbd745bfe4fe29847627a5fb80a40d89df1960ead28793bf7da925","lab.py":"bd0edb1f0fd92054105d20da602d9bc6ddb91f4e720e90a4befb9671a8258265","protocol.py":"fdbb42caca3db626029b9657974fc07257f2b20ea2809b9a8d833400512624da"}},"raw":"{\"analysis\":{\"deadlines_ms\":[100,500,1000],\"fractions\":[25,100],\"target_gap\":20},\"estimand\":\"Equal-weight mean 100*(tail-fifo)/optimum in percentage points at primary_pct of total evaluations. Negative favors tail.\",\"interruption\":\"Resume missing pairs in original order. Retain abandoned starts. Reject partial analysis.\",\"missing\":\"Only jointly observed pairs contribute. Count every missing side. No imputation. Report null if empty.\",\"order\":[[\"ft10\",101,[\"fifo\",\"tail\"]],[\"la16\",101,[\"tail\",\"fifo\"]],[\"abz5\",101,[\"fifo\",\"tail\"]],[\"ft06\",101,[\"tail\",\"fifo\"]],[\"ft10\",103,[\"tail\",\"fifo\"]],[\"la16\",103,[\"fifo\",\"tail\"]],[\"abz5\",103,[\"tail\",\"fifo\"]],[\"ft06\",103,[\"fifo\",\"tail\"]],[\"ft10\",107,[\"fifo\",\"tail\"]],[\"la16\",107,[\"tail\",\"fifo\"]],[\"abz5\",107,[\"fifo\",\"tail\"]],[\"ft06\",107,[\"tail\",\"fifo\"]],[\"ft10\",109,[\"tail\",\"fifo\"]],[\"la16\",109,[\"fifo\",\"tail\"]],[\"abz5\",109,[\"tail\",\"fifo\"]],[\"ft06\",109,[\"fifo\",\"tail\"]]],\"plan\":{\"agents\":128,\"cases\":[\"ft10\",\"la16\",\"abz5\",\"ft06\"],\"code\":\"18274e2de8018ebf43e1207799b71f22771022e90e47e42f5fb3985900e82b66\",\"data\":\"3958e22c1ae9fe45836101aabcaee58c10ce1735ec39fbfaff9efbc99268a68a\",\"environment\":{\"cpu_resolution_s\":1e-07,\"cpus\":8,\"os\":\"Windows\",\"perf_resolution_s\":1e-07,\"python\":\"3.12.3\",\"start\":\"spawn\"},\"explore\":10,\"layers\":4,\"policies\":[\"fifo\",\"tail\"],\"schema\":\"marow.lab.1\",\"seeds\":[101,103,107,109],\"workers\":4},\"primary_pct\":25,\"schema\":\"marow.protocol.1\",\"secondary\":\"100% and wall deadlines in ms are descriptive only. No population inference.\",\"sources\":{\"__init__.py\":\"3c55b8c89b1632fd258271557f11d97e19f249cd7ec8eb8fcf5661186762a791\",\"compare.py\":\"20ea74477e3c71f94512a7d911fd28905bced008e05f118c788f70925f2c3ea5\",\"evidence.py\":\"48751a06466a29d1fc681e57856b443ad713806d2ad4f92d3caef742589c5c25\",\"jobshop.json\":\"3958e22c1ae9fe45836101aabcaee58c10ce1735ec39fbfaff9efbc99268a68a\",\"jobshop.py\":\"3b03e17cfacbd745bfe4fe29847627a5fb80a40d89df1960ead28793bf7da925\",\"lab.py\":\"bd0edb1f0fd92054105d20da602d9bc6ddb91f4e720e90a4befb9671a8258265\",\"protocol.py\":\"fdbb42caca3db626029b9657974fc07257f2b20ea2809b9a8d833400512624da\"}}","result":{"both":16,"mean_pp":-0.5502783217858765,"missing_fifo":0,"missing_tail":0,"pairs":[{"cap":485,"case":"ft10","delta_pp":0.0,"fifo":1255,"fifo_spent":443,"first":"fifo","optimum":930,"seed":101,"tail":1255,"tail_spent":426},{"cap":485,"case":"la16","delta_pp":0.0,"fifo":1144,"fifo_spent":443,"first":"tail","optimum":945,"seed":101,"tail":1144,"tail_spent":426},{"cap":485,"case":"abz5","delta_pp":0.0,"fifo":1417,"fifo_spent":443,"first":"fifo","optimum":1234,"seed":101,"tail":1417,"tail_spent":426},{"cap":485,"case":"ft06","delta_pp":0.0,"fifo":59,"fifo_spent":443,"first":"tail","optimum":55,"seed":101,"tail":59,"tail_spent":426},{"cap":495,"case":"ft10","delta_pp":0.7526881720430108,"fifo":1263,"fifo_spent":432,"first":"tail","optimum":930,"seed":103,"tail":1270,"tail_spent":454},{"cap":495,"case":"la16","delta_pp":-0.7407407407407407,"fifo":1144,"fifo_spent":432,"first":"fifo","optimum":945,"seed":103,"tail":1137,"tail_spent":454},{"cap":495,"case":"abz5","delta_pp":0.0,"fifo":1392,"fifo_spent":432,"first":"tail","optimum":1234,"seed":103,"tail":1392,"tail_spent":454},{"cap":495,"case":"ft06","delta_pp":0.0,"fifo":59,"fifo_spent":432,"first":"fifo","optimum":55,"seed":103,"tail":59,"tail_spent":454},{"cap":456,"case":"ft10","delta_pp":-3.870967741935484,"fifo":1283,"fifo_spent":409,"first":"fifo","optimum":930,"seed":107,"tail":1247,"tail_spent":446},{"cap":456,"case":"la16","delta_pp":-0.10582010582010581,"fifo":1144,"fifo_spent":409,"first":"tail","optimum":945,"seed":107,"tail":1143,"tail_spent":446},{"cap":456,"case":"abz5","delta_pp":-1.7017828200972447,"fifo":1434,"fifo_spent":409,"first":"fifo","optimum":1234,"seed":107,"tail":1413,"tail_spent":446},{"cap":456,"case":"ft06","delta_pp":3.6363636363636362,"fifo":57,"fifo_spent":409,"first":"tail","optimum":55,"seed":107,"tail":59,"tail_spent":446},{"cap":456,"case":"ft10","delta_pp":-6.774193548387097,"fifo":1280,"fifo_spent":453,"first":"tail","optimum":930,"seed":109,"tail":1217,"tail_spent":388},{"cap":456,"case":"la16","delta_pp":0.0,"fifo":1144,"fifo_spent":453,"first":"fifo","optimum":945,"seed":109,"tail":1144,"tail_spent":388},{"cap":456,"case":"abz5","delta_pp":0.0,"fifo":1417,"fifo_spent":453,"first":"tail","optimum":1234,"seed":109,"tail":1417,"tail_spent":388},{"cap":456,"case":"ft06","delta_pp":0.0,"fifo":59,"fifo_spent":453,"first":"fifo","optimum":55,"seed":109,"tail":59,"tail_spent":388}],"planned":16,"protocol":"9d27a087172d201daf68402ddd4736a46febd2028877fbcc6023ca7df5c420dc"},"sha":"9d27a087172d201daf68402ddd4736a46febd2028877fbcc6023ca7df5c420dc","status":"done","url":"datasets/frozen-4.zip"}],"teams":[{"best":46,"calls":4,"cost":{"choose":55,"due":46,"ratio":null,"short":55},"digest":"757b8e6573648cff7a49a91ccde766883bd49f78ff08e49cbf120496468bd36e","lanes":{"choose":[2234000,2234000,3031000],"due":[15000,46000,1250000],"ratio":[15000,31000,1250000],"short":[15000,1265000,2218000]},"optimality_loss":31,"optimum":24,"orders":{"choose":"DBAEC","due":"BDACE","ratio":null,"short":"DBAEC"},"selection_loss":9,"slots":2,"tokens":544,"unique":2,"valid":2,"wall":3046000},{"best":24,"calls":0,"cost":{"choose":24,"due":46,"ratio":38,"short":24},"digest":"72f66b0d9b08809da0cb9b82139e363cfc4300d04603e087696ce8b42501de18","lanes":{"choose":[93000,93000,93000],"due":[15000,46000,62000],"ratio":[15000,46000,62000],"short":[15000,78000,78000]},"optimality_loss":0,"optimum":24,"orders":{"choose":"DBCEA","due":"BDACE","ratio":"CBEDA","short":"DBCEA"},"selection_loss":0,"slots":2,"tokens":0,"unique":3,"valid":3,"wall":109000}]};
+'use strict';
+const $ = (s) => document.querySelector(s),
+  root = $('#content');
+const token = $('meta[name=studio]').content,
+  online = token !== 'offline';
+const views = ['team', 'study', 'scale', 'new'];
+const t = (zh, en) => (swarmPreferences.english ? en : zh);
+const navigation = {
+  brand: ['研究台', 'Research'],
+  team: ['智能体协作', 'Team'],
+  study: ['调度对照', 'Scheduling'],
+  scale: ['规模实验', 'Scaling'],
+  jobshop: ['大规模求解 ↗', 'Job-shop ↗'],
+  traces: ['轨迹库 ↗', 'Traces ↗'],
+  new: ['＋ 新建实验', '+ New study'],
+};
+let tab = 'team',
+  loaded = !online,
+  errorKind = '',
+  draft = null,
+  fetching = null,
+  index = 0,
+  selected = 'demo1',
+  mine = [],
+  poll,
+  selectedCase = '*',
+  saving = false;
+const roles = ['short', 'due', 'ratio', 'choose'];
+const roleLabels = () => [
+  t('短工时优先', 'Shortest processing'),
+  t('早交期优先', 'Earliest due date'),
+  t('工时 / 权重优先', 'Processing / weight'),
+  t('协调者', 'Coordinator'),
+];
+const num = (v, d = 2) =>
+  v == null ? '—' : Number(v.toFixed(d)).toLocaleString('en', { maximumFractionDigits: d });
+const pp = (v) => (v == null ? '—' : (v > 0 ? '+' : '') + v.toFixed(2));
+const cards = (arr) =>
+  `<section class="metrics">${arr.map(([title, v, help]) => `<div><small>${title}</small><strong>${v ?? '—'}</strong><small>${help}</small></div>`).join('')}</section>`;
+const head = (tag, title, action) =>
+  `<div class="row title"><div><b class="eyebrow">${tag}</b><h1>${title}</h1></div>${action}</div>`;
+const group = (arr, current, attr) =>
+  `<div class="group">${arr.map((v, i) => `<button data-${attr}="${i}" aria-pressed="${i === current}">${v}</button>`).join('')}</div>`;
+function bar(seq) {
+  if (!seq) return `<span class="muted">${t('未提交有效排列', 'No valid order')}</span>`;
+  return `<div class="seq">${[...seq].map((k) => `<b class="job${k}" style="flex:${db.jobs[k][0]}" title="${t(`工件 ${k} · 工时 ${db.jobs[k][0]} · 交期 ${db.jobs[k][1]} · 权重 ${db.jobs[k][2]}`, `Job ${k} · Duration ${db.jobs[k][0]} · Due ${db.jobs[k][1]} · Weight ${db.jobs[k][2]}`)}">${k}</b>`).join('')}</div>`;
+}
+function renderTeam() {
+  const r = db.teams[index],
+    o = r.orders,
+    c = r.cost,
+    total = Math.max(1, r.wall);
+  const labels = roleLabels();
+  const loss = r.best == null ? null : r.best - r.optimum;
+  root.innerHTML =
+    head(
+      t('协作质量', 'COLLABORATION'),
+      t('团队选中了最好的方案吗？', 'Did the team choose the best proposal?'),
+      group([t('DeepSeek 实测', 'DeepSeek run'), t('规则基线', 'Rule baseline')], index, 'team'),
+    ) +
+    `<p class="sub">${t(`单机排序 · 5 个合成工件 · 3 名提案者与 1 名协调者 · ${r.slots} 个并发位 · ${index ? '本地规则执行，无模型调用' : `真实模型调用 ${r.calls} 次，${r.tokens} tokens`}`, `Single machine · 5 synthetic jobs · 3 proposers and 1 coordinator · ${r.slots} slots · ${index ? 'Local rules' : `${r.calls} live calls, ${r.tokens} tokens`}`)}</p>` +
+    cards([
+      [
+        t('最终加权延期', 'Final weighted tardiness'),
+        c.choose,
+        t('越小越好 · 全局最优 ', 'Lower is better · Optimum ') + r.optimum,
+      ],
+      [
+        t('提案损失', 'Proposal loss'),
+        loss,
+        t('最佳提案 − 全局最优', 'Best proposal − Global optimum'),
+      ],
+      [
+        t('选择损失', 'Selection loss'),
+        r.selection_loss,
+        t('最终方案 − 最佳提案', 'Final choice − Best proposal'),
+      ],
+      [
+        t('有效提案', 'Valid proposals'),
+        r.valid + ' / 3',
+        r.unique + t(' 种不同排列', ' unique orders'),
+      ],
+    ]) +
+    `<div class="grid"><section><div class="row"><h2>${t('提案与决策', 'Proposals and choice')}</h2><small>${t('条宽表示加工时长', 'Width represents processing time')}</small></div>
+ <div class="proposal small"><span>${t('角色分工', 'Role')}</span><span>${t('生产顺序　→', 'Job sequence →')}</span><span>${t('延期成本', 'Tardiness')}</span></div>
+ ${roles.map((k, i) => `<div class="proposal ${i === 3 ? 'final' : ''}"><div>${labels[i]}<small>${i === 3 ? t('只能从有效提案中选择', 'Chooses from valid proposals') : !o[k] ? t('校验失败', 'Validation failed') : o[k] === o.choose ? t('被选中', 'Selected') : c[k] === r.best ? t('最佳提案', 'Best proposal') : t('有效提案', 'Valid proposals')}</small></div>${bar(o[k])}<strong>${c[k] ?? '—'}</strong></div>`).join('')}
+ <p class="insight">${r.optimality_loss === null ? t('没有可评分的最终方案。', 'No valid final decision.') : r.optimality_loss === 0 ? t('团队选中了全局最优排列之一。', 'The team chose a globally optimal order.') : `${t(`总损失 ${r.optimality_loss} = 提案损失 ${loss} + 选择损失 ${r.selection_loss}`, `Total loss ${r.optimality_loss} = proposal loss ${loss} + selection loss ${r.selection_loss}`)}`}</p>
+ </section><section><div class="row"><h2>${t('协作时间线', 'Execution timeline')}</h2><small>${num(total / 1000, 3)} ms</small></div>
+ <div class="legend"><i></i>${t('就绪至启动', 'Ready to start')} <i></i>${t('任务执行', 'Execution')} <i></i>${t('未通过', 'Failed')}</div>
+ ${roles
+   .map((k, i) => {
+     let [a, b, d] = r.lanes[k];
+     return `<div class="lane"><div class="row">${labels[i]}<small>${t(`执行 ${num((d - b) / 1000, 3)} ms`, `Active ${num((d - b) / 1000, 3)} ms`)}</small></div><div class="track" title="${t(`就绪 ${a} μs · 开始 ${b} μs · 结束 ${d} μs`, `Ready ${a} μs · Start ${b} μs · End ${d} μs`)}"><div style="margin-left:${(100 * a) / total}%;width:${(100 * (b - a)) / total}%"></div><div class="${!o[k] ? 'bad' : 'ok'}" style="width:${(100 * (d - b)) / total}%"></div></div></div>`;
+   })
+   .join('')}
+ <small>${t('三个提案任务结束后再启动协调者。等待包含框架开销。此样例的时钟粒度较粗，短间隔可能显示为零。', 'The coordinator starts after all proposers finish. Wait includes framework overhead. The clock resolution rounds some short intervals to zero.')}</small>
+ <div class="row foot"><a data-swarm-page href="TEAM.html#run-${index}">${t('查看事件与交接 ↗', 'Open event trace ↗')}</a><button id="teamcsv">${t('下载角色 CSV ↓', 'Download roles CSV ↓')}</button></div></section></div>
+ <section class="note"><h2>${t('如何解读这次协作', 'Interpret the run')}</h2>
+ <p>${index ? t('按三个规则排序，协调者计算成本。', 'Three deterministic ordering rules and a cost-based selector.') : t('一份提案未形成合法排列，另一份偏离指定排序规则。', 'One proposal failed permutation validation. Another differed from its assigned ordering rule.')} ${t('两组使用相同工件，各运行一次，选择机制不同。', 'Both examples use the same jobs, with one run each and different selection mechanisms.')}</p>
+ <details><summary>${t('查看工件、评分公式与复核摘要', 'Jobs, scoring, and run digest')}</summary><p>${t('工时 / 交期 / 权重', 'Duration / due date / weight')}　${Object.entries(
+   db.jobs,
+ )
+   .map(([k, j]) => k + ' ' + j.join('/'))
+   .join(
+     '　',
+   )}. ${t('对每个工件计算 权重 × max(完工时刻 − 交期, 0)，求和后与全部 120 个排列中的最小值比较。', 'Sum weight × max(completion − due date, 0) across jobs. The optimum is the minimum among all 120 orders.')}</p><code>${r.digest}</code></details></section>`;
+  captureWidget();
+  $('#teamcsv').onclick = () =>
+    csv(
+      'roles',
+      [
+        'engine',
+        'role',
+        'order',
+        'cost',
+        'ready_us',
+        'start_us',
+        'end_us',
+        'optimal_cost',
+        'run_sha256',
+      ],
+      roles.map((k) => [
+        index ? 'local' : 'deepseek',
+        k,
+        o[k],
+        c[k],
+        ...r.lanes[k],
+        r.optimum,
+        r.digest,
+      ]),
+    );
+}
+function csv(name, fields, rows) {
+  const blob = new Blob([[fields, ...rows].map((row) => row.join(',')).join('\r\n') + '\r\n'], {
+    type: 'text/csv',
+  });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name + '.csv';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+const statusText = (status) =>
+  ({
+    frozen: t('已冻结', 'Frozen'),
+    running: t('运行中', 'Running'),
+    done: t('已完成', 'Complete'),
+    failed: t('未完成', 'Incomplete'),
+    locked: t('锁定', 'Locked'),
+    invalid: t('校验异常', 'Invalid'),
+  })[status];
+
+function renderOutcomes(s) {
+  const { doc: d, result: r } = s,
+    p = d.plan;
+  const rows = r.pairs.filter((x) => selectedCase === '*' || x.case === selectedCase);
+  const vals = rows.filter((x) => x.delta_pp != null).map((x) => x.delta_pp);
+  const mean = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+  const wins = vals.filter((v) => v < 0).length,
+    loses = vals.filter((v) => v > 0).length;
+  const missing = (key) => rows.filter((x) => x[key] == null).length;
+  // Keep the same visual scale when filtering a case.
+  const max = Math.max(0.01, ...r.pairs.map((x) => Math.abs(x.delta_pp ?? 0)));
+  const filtered = selectedCase !== '*';
+  const scope = filtered ? selectedCase.toUpperCase() : t('全部算例', 'All cases');
+  const link = (x) => {
+    const demo = s.id.startsWith('demo');
+    const file = demo ? 'PAIRED.html' : 'study-' + s.id + '.html';
+    return (
+      file +
+      swarmPreferences.fragment('lab', {
+        dataset: demo ? Number(s.id.slice(4)) : 0,
+        pair: r.pairs.indexOf(x),
+        pct: d.primary_pct,
+        scope: filtered ? selectedCase : null,
+      })
+    );
+  };
+  const info = !vals.length
+    ? t(
+        '当前预算下没有完整配对，无法比较策略。点开一组查看首次提交所需的预算。',
+        'No complete pairs at this cap. Open a pair to check the work needed for its first commit.',
+      )
+    : filtered
+      ? t(
+          '单个算例的结果是探索性分析。选择「全部」查看协议主结果。',
+          'This case is an exploratory subset. Select All to see the protocol result.',
+        )
+      : t(
+          '仅完整配对计入均值。负数有利于长路径优先。',
+          'The mean uses complete pairs only. Negative values favor critical-path priority.',
+        );
+  const filters = group(
+    [t('全部', 'All'), ...p.cases],
+    ['*', ...p.cases].indexOf(selectedCase),
+    'case',
+  );
+  root.insertAdjacentHTML(
+    'beforeend',
+    `<div class="row filters"><div class="row">${filters}<span class="scope">${filtered ? t('探索性切片', 'Exploratory subset') : t('协议主结果', 'Primary result')}</span></div>
+      <small>${info}</small></div>` +
+      cards([
+        [
+          t('平均差值 · 百分点', 'Mean delta · percentage points'),
+          pp(mean),
+          t('长路径 − 先到，按最优值归一化', 'Critical path − FIFO, scaled by optimum'),
+        ],
+        [
+          t('完整配对', 'Complete pairs'),
+          vals.length + ' / ' + rows.length,
+          t(
+            `先到缺 ${missing('fifo')} · 长路径缺 ${missing('tail')}`,
+            `Missing · FIFO ${missing('fifo')} / critical path ${missing('tail')}`,
+          ),
+        ],
+        [
+          t('长路径胜 / 平 / 负', 'Critical path win / tie / loss'),
+          wins + ' / ' + (vals.length - wins - loses) + ' / ' + loses,
+          scope + t(' · 同预算上限', ' · Same work cap'),
+        ],
+        [
+          t('实际评估次数不同', 'Unequal evaluation counts'),
+          rows.filter((x) => x.fifo_spent !== x.tail_spent).length + ' / ' + rows.length,
+          t('整批提交可能用不满预算', 'Only full batches can be committed'),
+        ],
+      ]) +
+      `<section id="outcomes">
+      <div class="row"><h2>${t('逐对结果', 'Paired outcomes')} · ${scope}</h2>
+        <div class="actions">
+          ${filtered ? `<button id="filtered-pairs">${scope} CSV ↓</button>` : ''}
+          <a class="action" data-swarm-page href="${link(rows[0])}&compare=1">${t('自定义策略 ↗', 'Dispatch sandbox ↗')}</a>
+          <button id="pairs">${t('全部配对 CSV ↓', 'All pairs CSV ↓')}</button>
+          <a class="action" href="${s.url}" download>${t('完整证据包 ↓', 'Evidence bundle ↓')}</a>
+        </div></div>
+      <p>${t('点击算例查看该次派发与甘特图。差值 = 100 ×（长路径 − 先到）/ 最优值。', 'Select a case to inspect its dispatches and Gantt chart. Delta = 100 × (critical path − FIFO) / optimum.')}</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="${t('逐对结果', 'Paired outcomes')}">
+      <table><thead><tr>${[
+        t('算例 / 种子', 'Case / seed'),
+        t('先运行', 'First policy'),
+        t('最优值', 'Optimum'),
+        t('先到', 'FIFO'),
+        t('长路径', 'Critical path'),
+        t('实际评估次数', 'Evaluations') + '<br>' + t('先到 / 长路径 / 上限', 'FIFO / CP / cap'),
+        t('← 长路径胜　·　先到胜 →', '← Critical path　·　FIFO →'),
+        t('差值', 'Delta'),
+      ]
+        .map((v) => `<th scope="col">${v}</th>`)
+        .join('')}</tr></thead>
+      <tbody>${rows
+        .map(
+          (x) => `<tr>
+        <td><a class="pair-link" data-swarm-page href="${link(x)}">${x.case} / ${x.seed} <span aria-hidden="true">↗</span></a></td>
+        <td>${x.first === 'fifo' ? t('先到', 'FIFO') : t('长路径', 'Critical path')}</td><td>${x.optimum}</td>
+        <td>${x.fifo ?? '—'}</td><td>${x.tail ?? '—'}</td><td>${x.fifo_spent} / ${x.tail_spent} / ${x.cap}</td>
+        <td>${x.delta_pp == null ? `<small>${t('未齐', 'Incomplete')}</small>` : `<div class="delta"><i class="${x.delta_pp < 0 ? 'left' : 'right'}" style="width:${(49 * Math.abs(x.delta_pp)) / max}%"></i></div>`}</td><td>${pp(x.delta_pp)}</td></tr>`,
+        )
+        .join('')}</tbody></table></div>
+        <p>${t('进程数会改变批次和可见结果。这里比较解质量，耗时见每组派发明细。', 'Worker count changes batch boundaries and visible results. Open a pair for runtime and wait times.')}</p></section>`,
+  );
+  function exportRows(items, suffix = '') {
+    const keys = Object.keys(r.pairs[0]);
+    csv(
+      'paired-' + s.id + suffix,
+      ['protocol', 'primary_pct', 'workers', 'agents', ...keys, 'archive_sha256', 'analysis_scope'],
+      items.map((x) => [
+        s.sha,
+        d.primary_pct,
+        p.workers,
+        p.agents,
+        ...keys.map((k) => x[k]),
+        s.archive_sha256,
+        suffix ? 'exploratory_subset' : 'primary',
+      ]),
+    );
+  }
+  $('#pairs').onclick = () => exportRows(r.pairs);
+  if (filtered) $('#filtered-pairs').onclick = () => exportRows(rows, '-' + selectedCase);
+  root.querySelectorAll('[data-case]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        selectedCase = ['*', ...p.cases][Number(b.dataset.case)];
+        show();
+        root.querySelector('[data-case][aria-pressed=true]').focus({ preventScroll: true });
+      }),
+  );
+}
+
+function renderStudy() {
+  const list = [...db.studies.map((s, i) => ({ ...s, id: 'demo' + i })), ...mine];
+  const s = list.find((t) => t.id === selected);
+  if (!s) {
+    root.innerHTML =
+      head(
+        t('配对实验', 'PAIRED EXPERIMENT'),
+        t('调度策略对照', 'Compare scheduling policies'),
+        '',
+      ) +
+      '<section>' +
+      (loaded
+        ? t(
+            '没有找到指定的实验，请确认已启动对应的本地研究台。',
+            'Study unavailable. Check that you opened the matching local workbench.',
+          )
+        : t('正在读取实验档案…', 'Loading studies…')) +
+      ' <button id="samples">' +
+      t('查看示例', 'View samples') +
+      '</button></section>';
+    $('#samples').onclick = () => {
+      selected = 'demo1';
+      selectedCase = '*';
+      show();
+    };
+    return;
+  }
+  if (!s.doc?.plan.cases.includes(selectedCase)) selectedCase = '*';
+  root.innerHTML = head(
+    t('配对实验', 'PAIRED EXPERIMENT'),
+    t('调度策略对照', 'Compare scheduling policies'),
+    `<select aria-label="${t('实验档案', 'Study archive')}" id="archive">${list.map((item) => `<option value="${item.id}" ${item === s ? 'selected' : ''}>${item.id.startsWith('demo') ? t('示例', 'Sample') : t('实验 ', 'Study ') + item.id.slice(0, 6)} · ${item.doc ? item.doc.plan.workers + t(' 进程 · ', item.doc.plan.workers === 1 ? ' worker · ' : ' workers · ') : ''}${statusText(item.status)}</option>`).join('')}</select>`,
+  );
+  $('#archive').onchange = (e) => {
+    selected = e.target.value;
+    selectedCase = '*';
+    show();
+    $('#archive').focus({ preventScroll: true });
+  };
+  if (!s.doc) {
+    root.insertAdjacentHTML(
+      'beforeend',
+      `<section>${t('协议或证据未通过校验。请检查本地实验目录。', 'Validation failed. Check the local study folder.')}</section>`,
+    );
+    return;
+  }
+  const d = s.doc,
+    p = d.plan,
+    r = s.result;
+  root.insertAdjacentHTML(
+    'beforeend',
+    `<p class="sub">${t(`${p.agents} 个逻辑智能体 · ${p.workers} 个工作进程 · ${p.layers} 层 · 探索率 ${p.explore}% · 主要预算 ${d.primary_pct}% · ${d.order.length} 个配对`, `${p.agents} logical agents · ${p.workers} ${p.workers === 1 ? 'worker' : 'workers'} · ${p.layers} layers · ${p.explore}% exploration · ${d.primary_pct}% work cap · ${d.order.length} pairs`)}</p>`,
+  );
+  if (r) renderOutcomes(s);
+  root.insertAdjacentHTML(
+    'beforeend',
+    `<section class="note"><div class="row"><h2>${statusText(s.status)} · ${t('实验协议', 'Protocol')}</h2><button id="doc">${t('保存协议 ↓', 'Save protocol ↓')}</button></div><p>${t('算例', 'Cases')} ${p.cases.join(' / ')}　${t('种子', 'Seeds')} ${p.seeds.join(' / ')}. ${t('开始前请另存 SHA-256，供独立校验。', 'Save the SHA-256 before running the experiment.')}</p><code>${s.sha}</code>
+ ${s.status === 'running' ? `<p>${t(`已提交 ${s.progress} / ${d.order.length} 对。`, `Committed ${s.progress} / ${d.order.length} pairs.`)}</p><progress max="${d.order.length}" value="${s.progress}"></progress>` : s.status === 'locked' ? `<p>${t('检测到运行锁。请先检查是否仍有进程运行。', 'Study lock found. Check the running process before resuming.')}</p>` : ['frozen', 'failed'].includes(s.status) ? `<p>${t('确认参数后运行。中断后从未完成的配对继续。', 'Confirm the design before running. Resume starts at the first uncommitted pair.')}</p><button class="primary" id="run">${s.status === 'failed' ? t('继续运行', 'Resume run') : t('确认运行', 'Start run')}</button>` : ''}</section>`,
+  );
+  $('#doc').onclick = () => {
+    let a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([s.raw], { type: 'application/json' }));
+    a.download = s.id + '-protocol.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+  if ($('#run')) {
+    const busy = mine.find((item) => item.status === 'running');
+    if (busy) {
+      $('#run').disabled = true;
+      $('#run').textContent = t('另一实验运行中，请稍候', 'Another study is running');
+    } else $('#run').onclick = () => act('run', { id: s.id, sha: s.sha });
+  }
+}
+function renderNew() {
+  root.innerHTML =
+    head(
+      t('实验设计', 'EXPERIMENT DESIGN'),
+      t('新建调度实验', 'New scheduling study'),
+      `<em>${online ? t('仅本机运行', 'Local session') : t('离线快照', 'Offline snapshot')}</em>`,
+    ) +
+    (!online
+      ? `<section><h2>${t('启动本地研究台', 'Start the local workbench')}</h2><p>${t('双击项目目录中的', 'Open')} <code>Start-Swarmlab.cmd</code>${t('，在自动打开的页面创建实验。需要 Python 3.11 或更高版本。', ' to create studies. Requires Python 3.11 or newer.')}</p><button data-tab="study">${t('先查看配对示例 →', 'View example pairs →')}</button></section>`
+      : `<section class="config"><h2>${t('1　选择工作负载', 'Workload')}</h2><p>${t('每个算例与种子用相同的候选空间比较先到先派和长路径优先。', 'Each case and seed pairs FIFO with critical-path priority on shared candidate workloads.')}</p><div class="checks">${['ft06', 'ft10', 'la16', 'abz5'].map((k, i) => `<label><input type="checkbox" value="${k}" ${i < 2 ? 'checked' : ''}> ${k}</label>`).join('')}</div>
+ <div class="form"><label>${t('逻辑智能体', 'Logical agents')}<select id="agents"><option>16</option><option selected>64</option><option>128</option><option>256</option><option>512</option><option>1024</option><option>2048</option><option>4096</option><option>8192</option></select></label><label>${t('工作进程', 'Worker processes')}<select id="workers"><option>1</option><option selected>2</option><option>4</option></select></label><label>${t('种子（最多 8 个，不重复）', 'Seeds (up to 8 unique values)')}<input id="seeds" value="11, 23" maxlength="96"></label><label>${t('主要评估预算 %', 'Primary work cap %')}<input type="number" min="1" max="100" id="budget" value="25"></label></div>
+ <h2>${t('2　确认比较方法', 'Comparison')}</h2><p>${t('4 层、10% 探索率。主指标为完整配对的平均最优差距之差。缺失不插补。全预算和时间截点为辅助指标。', 'Four layers and 10% exploration. Primary outcome is the mean paired difference in optimality gaps. Missing outcomes stay blank. Full-budget and timed outcomes are secondary.')}</p>
+ <div id="preflight" role="status"></div>
+ <div class="row"><small id="estimate"></small><button class="primary" id="freeze">${t('冻结实验协议 →', 'Freeze protocol →')}</button></div></section>`);
+  if (!online) return;
+  if (draft) {
+    for (const name of ['agents', 'workers', 'budget', 'seeds']) $('#' + name).value = draft[name];
+    root.querySelectorAll('input[type=checkbox]').forEach((e) => {
+      e.checked = draft.cases.includes(e.value);
+    });
+  }
+  const panel = $('#preflight'),
+    freeze = $('#freeze');
+  let revision = 0,
+    timer,
+    pending,
+    checked;
+  function update() {
+    const raw = $('#seeds')
+        .value.trim()
+        .split(/[,，\s]+/),
+      seeds = raw.map(Number),
+      cases = Array.from(root.querySelectorAll('input:checked'), (e) => e.value),
+      primary_pct = +$('#budget').value;
+    draft = {
+      agents: $('#agents').value,
+      workers: $('#workers').value,
+      budget: $('#budget').value,
+      seeds: $('#seeds').value,
+      cases,
+    };
+    const work = +draft.agents * cases.length * seeds.length;
+    let error = '';
+    if (!cases.length) error = t('请至少选择一个算例。', 'Select at least one case.');
+    else if (!raw.every((k) => /^\d+$/.test(k)) || Math.max(...seeds) >= 2 ** 31)
+      error = t(
+        '种子应为 0 至 2,147,483,647 的整数，用逗号或空格分隔。',
+        'Use whole seeds from 0 to 2,147,483,647, separated by commas or spaces.',
+      );
+    else if (seeds.length > 8) error = t('最多可选 8 个种子。', 'Enter at most eight seeds.');
+    else if (new Set(seeds).size !== seeds.length)
+      error = t('种子重复，请保留不重复的种子。', 'Duplicate seeds. Use each seed only once.');
+    else if (!Number.isInteger(primary_pct) || primary_pct < 1 || primary_pct > 100)
+      error = t('主要评估预算应为 1 至 100 的整数。', 'Enter a whole work cap between 1 and 100.');
+    else if (work > 32768)
+      error = t(
+        `每策略 ${num(work)} 个逻辑节点，超过 32,768 上限。请减少算例、种子或智能体。`,
+        `${num(work)} nodes per policy exceeds 32,768. Reduce cases, seeds or agents.`,
+      );
+    const serial = ++revision;
+    clearTimeout(timer);
+    pending?.abort();
+    checked = null;
+    freeze.disabled = true;
+    panel.className = '';
+    panel.replaceChildren();
+    $('#estimate').textContent =
+      error ||
+      t(
+        `${cases.length * seeds.length} 对 · ${num(work)} 个逻辑节点 / 策略`,
+        `${cases.length * seeds.length} pairs · ${num(work)} logical nodes per policy`,
+      );
+    if (error) return;
+    const spec = { seeds, cases, primary_pct, agents: +draft.agents, workers: +draft.workers };
+    panel.textContent = t('正在检查首次提交所需的预算…', 'Checking first-commit coverage…');
+    timer = setTimeout(async () => {
+      if (!panel.isConnected) return;
+      pending = new AbortController();
+      try {
+        const resp = await fetch('/preview', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Studio': token },
+          body: JSON.stringify(spec),
+          signal: pending.signal,
+        });
+        if (!resp.ok) throw Error();
+        const x = await resp.json();
+        if (!panel.isConnected || revision !== serial) return;
+        const partial = x.both < x.planned;
+        panel.className = partial || primary_pct === 100 ? 'caution' : '';
+        const b = document.createElement('b');
+        b.textContent = t(
+          `预算内可比较 ${x.both} / ${x.planned} 对`,
+          `${x.both} / ${x.planned} comparable pairs`,
+        );
+        const msg = document.createElement('div');
+        msg.textContent =
+          primary_pct === 100
+            ? t(
+                '完整搜索时两种策略得到相同方案，主差值将为零。若要研究早期质量，可降低预算。',
+                'Both policies reach the same final solution at 100%. Use a smaller cap to study early quality.',
+              )
+            : partial
+              ? t(
+                  `先到缺 ${x.missing.fifo} 对，长路径缺 ${x.missing.tail} 对。当前预算不足以提交所有首批结果。`,
+                  `Missing first batches · FIFO ${x.missing.fifo}, critical path ${x.missing.tail}. The cap excludes some initial batches.`,
+                )
+              : t(
+                  `两种策略都能提交首批结果，最低预算为 ${x.minimum_pct}%。仅按计划计算，尚未求解。`,
+                  `Both policies can commit a first batch at ${x.minimum_pct}% or more. This check uses the plan only.`,
+                );
+        panel.replaceChildren(b, msg);
+        if (partial) {
+          const fix = document.createElement('button');
+          fix.id = 'use-minimum';
+          fix.textContent = t(
+            `改用 ${x.minimum_pct}% 覆盖全部配对`,
+            `Use ${x.minimum_pct}% to cover every pair`,
+          );
+          fix.onclick = () => {
+            $('#budget').value = x.minimum_pct;
+            update();
+          };
+          panel.append(fix);
+        }
+        checked = spec;
+        freeze.disabled = saving;
+      } catch {
+        if (!panel.isConnected || revision !== serial) return;
+        panel.className = 'caution';
+        const retry = document.createElement('button');
+        retry.textContent = t('重试', 'Retry');
+        retry.onclick = update;
+        panel.replaceChildren(
+          t(
+            '预算检查失败，请确认本机服务仍在运行。',
+            'Budget check failed. Check the local server.',
+          ),
+          retry,
+        );
+      }
+    }, 160);
+  }
+  root.querySelectorAll('input,select').forEach((e) => (e.oninput = update));
+  update();
+  freeze.onclick = async () => {
+    if (!checked || saving) return;
+    freeze.disabled = true;
+    await act('freeze', checked);
+    if (freeze.isConnected && checked) freeze.disabled = false;
+  };
+}
+function rememberStudio(push = false) {
+  const options = {
+    team: { run: index || null },
+    study: { archive: selected, scope: selectedCase === '*' ? null : selectedCase },
+    scale: { size: scaleSize, deadline: scaleDeadline },
+    new: {},
+  };
+  swarmPreferences.remember(tab, options[tab], push);
+}
+function restoreStudio() {
+  const route = swarmPreferences.route(),
+    args = route.args;
+  tab = views.includes(route.name) ? route.name : 'team';
+  if (tab === 'team') index = route.integer('run', 0, db.teams.length - 1, 0);
+  if (tab === 'study') {
+    const id = args.get('archive');
+    selected = /^(?:demo[01]|[a-f0-9]{16})$/.test(id) ? id : 'demo1';
+    selectedCase = args.get('scope') || '*';
+    if (!/^[a-z0-9]{1,12}$/.test(selectedCase)) selectedCase = '*';
+  }
+  if (tab === 'scale') {
+    const design = db.scale.plan.design;
+    const opt = (key, values) => values.find((x) => x === Number(args.get(key))) ?? values.at(-1);
+    scaleSize = opt('size', design.sizes);
+    scaleDeadline = opt('deadline', design.deadlines_ms);
+  }
+  show();
+}
+function show(next = tab, push = false) {
+  const details = next === tab ? Array.from(root.querySelectorAll('details'), (d) => d.open) : [];
+  tab = next;
+  document.title = 'Swarmlab · ' + t('多智能体研究台', 'Multi-Agent Research Workbench');
+  for (const el of document.querySelectorAll('[data-i18n]'))
+    el.textContent = t(...navigation[el.dataset.i18n]);
+  const language = $('#lang');
+  language.textContent = t('English', '中文');
+  language.lang = t('en', 'zh-CN');
+  swarmPreferences.themeButton($('#theme'));
+  document
+    .querySelectorAll('header [data-tab]')
+    .forEach((b) => b.setAttribute('aria-pressed', b.dataset.tab === tab));
+  ({ team: renderTeam, study: renderStudy, scale: renderScale, new: renderNew })[tab]();
+  root.querySelectorAll('details').forEach((d, i) => {
+    if (details[i]) d.open = true;
+  });
+  swarmPreferences.apply();
+  rememberStudio(push);
+  displayNotice();
+}
+async function refresh() {
+  if (fetching) return fetching;
+  fetching = readStudies();
+  try {
+    await fetching;
+  } finally {
+    fetching = null;
+  }
+}
+
+async function readStudies() {
+  clearTimeout(poll);
+  const res = await fetch('/studies', { headers: { 'X-Studio': token } });
+  if (!res.ok) throw Error();
+  const next = await res.json();
+  const changed = !loaded || JSON.stringify(mine) !== JSON.stringify(next);
+  loaded = true;
+  mine = next;
+  if (errorKind === 'refresh') {
+    errorKind = '';
+    displayNotice();
+  }
+  if (changed && tab === 'study') show();
+  if (mine.some((s) => s.status === 'running'))
+    poll = setTimeout(() => refresh().catch(failed), 1500);
+}
+function displayNotice() {
+  const box = $('#notice');
+  box.replaceChildren();
+  if (!errorKind) return;
+  box.textContent =
+    errorKind === 'refresh'
+      ? t(
+          '未能刷新实验，当前状态可能已过期。请检查本地服务。',
+          'Could not refresh studies. Status may be stale. Check the local server.',
+        )
+      : t(
+          '操作未确认。请先刷新档案确认状态，避免重复提交。',
+          'Action not confirmed. Refresh studies before resubmitting.',
+        );
+  const retry = document.createElement('button');
+  retry.textContent = t('重新读取', 'Refresh');
+  retry.onclick = () => {
+    errorKind = '';
+    displayNotice();
+    refresh().catch(failed);
+  };
+  box.append(' ', retry);
+}
+function failed() {
+  errorKind = 'refresh';
+  displayNotice();
+}
+async function act(route, data) {
+  if (saving) return;
+  saving = true;
+  try {
+    const res = await fetch('/' + route, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Studio': token },
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) throw Error();
+    if (route === 'freeze') selected = (await res.json()).id;
+    if (fetching) await fetching;
+    clearTimeout(poll);
+    selectedCase = '*';
+    await refresh();
+    errorKind = '';
+    show('study', tab !== 'study');
+    window.scrollTo(0, 0);
+  } catch {
+    errorKind = 'act';
+    displayNotice();
+  } finally {
+    saving = false;
+  }
+}
+document.addEventListener('click', (e) => {
+  let b = e.target.closest('button');
+  if (!b) return;
+  if (b.id === 'lang') {
+    swarmPreferences.toggleLanguage();
+    show();
+  }
+  if (b.id === 'theme') {
+    swarmPreferences.toggleTheme();
+    swarmPreferences.themeButton(b);
+  }
+  if (b.dataset.tab) {
+    show(b.dataset.tab, b.dataset.tab !== tab);
+    window.scrollTo(0, 0);
+    if (online && tab === 'study') refresh().catch(failed);
+  }
+  if (b.dataset.team) {
+    index = +b.dataset.team;
+    show();
+  }
+});
+
+// A closed, numeric file format. Do not render file names or raw input.
+function summarizeCapture(data) {
+  const ok = (v) => {
+    if (!v) throw new Error('invalid_capture');
+  };
+  const uint = (n) => Number.isSafeInteger(n) && n >= 0;
+  ok(Array.isArray(data) && data.length === 2 && data[0] === 1);
+  const rows = data[1],
+    times = [],
+    wait = [],
+    span = [];
+  ok(Array.isArray(rows) && rows.length > 0 && rows.length <= 32768);
+  let edges = 0,
+    failures = 0,
+    tokens = 0,
+    known = 0,
+    busy = 0,
+    end = 0;
+  rows.forEach((row, i) => {
+    ok(Array.isArray(row) && row.length === 7);
+    const [ps, r, s, e, f, a, b] = row;
+    ok(Array.isArray(ps) && (edges += ps.length) <= 262144 && new Set(ps).size === ps.length);
+    ok(
+      [r, s, e].every(uint) &&
+        r <= s &&
+        s <= e &&
+        e <= 2592000000000 &&
+        (!i || rows[i - 1][1] <= r),
+    );
+    ok(f === 0 || f === 1);
+    failures += f;
+    let base = 0;
+    for (const id of ps) {
+      ok(uint(id) && id < i && rows[id][3] <= r);
+      base = Math.max(base, span[id]);
+    }
+    span.push(base + e - s);
+    ok((a === null && b === null) || [a, b].every((n) => uint(n) && n <= 1e9));
+    if (a !== null) {
+      known++;
+      tokens += a + b;
+    }
+    wait.push(s - r);
+    busy += e - s;
+    end = Math.max(end, e);
+    if (e > s) times.push([s, 1], [e, -1]);
+  });
+  let live = 0,
+    peak = 0;
+  for (const [at, delta] of times.sort((a, b) => a[0] - b[0] || a[1] - b[1])) {
+    live += delta;
+    peak = Math.max(peak, live);
+  }
+  wait.sort((a, b) => a - b);
+  return {
+    rows,
+    edges,
+    failures,
+    tokens,
+    known,
+    peak,
+    wall: end - rows[0][1],
+    busy,
+    path: Math.max(...span),
+    p95: wait[Math.ceil(0.95 * rows.length) - 1],
+  };
+}
+let imported = null,
+  importSequence = 0;
+function captureWidget() {
+  const box = document.createElement('section');
+  box.id = 'importer';
+  box.innerHTML =
+    '<div class="row"><h2>' +
+    t('分析自己的运行', 'Analyze your run') +
+    '</h2><input id="capture-file" type="file" accept=".json" aria-label="' +
+    t('导入采集文件', 'Import capture') +
+    '"><button id="sample-capture">' +
+    t('试用团队样例', 'Try team sample') +
+    '</button></div><p>' +
+    t(
+      '用 swarmlab.capture 记录就绪、执行和依赖。仅在当前页处理，刷新即清除。支持单进程，最多 32,768 个任务，8 MiB。',
+      'Record readiness, service and dependencies with swarmlab.capture. Files stay in this tab until reload. Single process, up to 32,768 tasks and 8 MiB.',
+    ) +
+    '</p><div id="capture-results" role="status"></div>';
+  root.append(box);
+  function draw() {
+    const target = $('#capture-results');
+    if (!imported) {
+      target.textContent = '';
+      return;
+    }
+    if (imported.error) {
+      target.textContent = t(
+        '文件不符合采集格式或超出限制，未导入。',
+        'Invalid capture or size limit exceeded. Nothing imported.',
+      );
+      return;
+    }
+    const { rows, peak, path, wall, p95, failures, edges, known, tokens, busy, sample } = imported;
+    const ms = (n) => num(n / 1000) + ' ms';
+    target.innerHTML =
+      '<strong>' +
+      (sample
+        ? t('上方团队样例 · 用量未分摊', 'Team sample above · no per-task usage')
+        : t('本地文件', 'Local capture')) +
+      '</strong>' +
+      cards([
+        [
+          t('任务 / 依赖', 'Tasks / edges'),
+          rows.length + ' / ' + edges,
+          failures + t(' 个任务异常退出', ' failed tasks'),
+        ],
+        [
+          t('并发峰值', 'Peak concurrency'),
+          peak,
+          t('平均并发 ', 'Mean concurrency ') + (wall ? num(busy / wall) : '—'),
+        ],
+        [t('排队 P95', 'Queue p95'), ms(p95), t('从就绪到开始', 'Ready to start')],
+        [t('最长服务路径', 'Longest service path'), ms(path), t('总历时 ', 'Elapsed ') + ms(wall)],
+      ]) +
+      '<div class="row"><span>Tokens · ' +
+      (known ? num(tokens) : '—') +
+      ' (' +
+      known +
+      '/' +
+      rows.length +
+      t(' 个任务有记录', ' tasks reporting') +
+      ')</span><button id="capture-csv">' +
+      t('下载任务 CSV', 'Task CSV') +
+      '</button><button id="capture-clear">' +
+      t('清除', 'Clear') +
+      '</button></div>';
+    $('#capture-csv').onclick = () =>
+      csv(
+        'tasks',
+        [
+          'id',
+          'parent_ids',
+          'ready_us',
+          'start_us',
+          'end_us',
+          'failed',
+          'input_tokens',
+          'output_tokens',
+          'wait_us',
+        ],
+        rows.map(([ps, r, s, e, ...rest], i) => [i, ps.join('|'), r, s, e, ...rest, s - r]),
+      );
+    $('#capture-clear').onclick = () => {
+      importSequence++;
+      imported = null;
+      draw();
+    };
+  }
+  $('#sample-capture').onclick = () => {
+    importSequence++;
+    const lanes = db.teams[index].lanes;
+    const tasks = roles.map((k) => [
+      k === 'choose' ? [0, 1, 2] : [],
+      ...lanes[k],
+      db.teams[index].orders[k] ? 0 : 1,
+      null,
+      null,
+    ]);
+    const ids = [0, 1, 2].sort((a, b) => tasks[a][1] - tasks[b][1]);
+    imported = {
+      ...summarizeCapture([1, [...ids.map((i) => tasks[i]), tasks[3]]]),
+      sample: true,
+      index,
+    };
+    draw();
+  };
+  $('#capture-file').onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    e.target.value = '';
+    const seq = ++importSequence;
+    try {
+      if (file.size > 8388608) throw new Error('size');
+      const raw = await file.text();
+      if (seq !== importSequence) return;
+      imported = summarizeCapture(JSON.parse(raw));
+    } catch {
+      if (seq !== importSequence) return;
+      imported = { error: true };
+    }
+    if (tab === 'team') draw();
+  };
+  if (imported?.sample && imported.index !== index) imported = null;
+  draw();
+}
+
+let scaleSize = db.scale.plan.design.sizes.at(-1);
+let scaleDeadline = db.scale.plan.design.deadlines_ms.at(-1);
+
+function median(values) {
+  const numbers = values.filter((x) => x != null).sort((a, b) => a - b);
+  if (!numbers.length) return null;
+  const mid = Math.floor(numbers.length / 2);
+  return numbers.length % 2 ? numbers[mid] : (numbers[mid - 1] + numbers[mid]) / 2;
+}
+
+function renderScale() {
+  const { rows, plan, sha } = db.scale;
+  const design = plan.design;
+  const variants = [
+    ['hub', t('集中 · 单审核位', 'Central · serial review'), 'hub'],
+    ['pool', t('集中 · 审核池', 'Central · pooled review'), 'pool'],
+    ['exact', t('分组 · 精确筛选', 'Grouped · exact filter'), 'exact'],
+    ['proxy', t('分组 · 近似筛选', 'Grouped · proxy filter'), 'proxy'],
+  ];
+  const current = rows.filter((x) => x.agents === scaleSize);
+  const summaries = variants.map(([arm, name, style]) => {
+    const sample = current.filter((x) => x.topology === arm);
+    const cutoff = sample.map((row) => row.deadlines.find((x) => x.deadline_ms === scaleDeadline));
+    return {
+      arm,
+      name,
+      style,
+      finish: median(sample.map((x) => x.finish_ms)),
+      queue: median(sample.map((x) => x.root_p95_wait_ms)),
+      work: median(sample.map((x) => x.review_work_ms)),
+      root: median(sample.map((x) => x.root_bytes)),
+      bytes: median(sample.map((x) => x.bytes)),
+      regret: median(sample.map((x) => x.final_regret)),
+      represented: median(cutoff.map((x) => x.represented)),
+      count: cutoff.filter((x) => x.regret != null).length,
+      quality: median(cutoff.map((x) => x.regret)),
+    };
+  });
+  const select = (id, label, options, value, suffix = '') =>
+    `<label class="filter">${label}<select id="${id}">${options.map((x) => `<option value="${x}" ${value === x ? 'selected' : ''}>${num(x)}${suffix}</option>`).join('')}</select></label>`;
+  const cells = (xs) => xs.map((x) => `<td>${x}</td>`).join('');
+  const rowNames = Object.fromEntries(variants.map((v) => [v[0], v[1]]));
+  root.innerHTML =
+    head(
+      t('离散事件仿真', 'DISCRETE-EVENT SIMULATION'),
+      t('协作如何随规模变化？', 'How does coordination scale?'),
+      `<a class="action" href="datasets/scale-study.zip" download>${t('下载原始事件与结果', 'Download events and outcomes')} ↓</a>`,
+    ) +
+    `<p class="sub">${t(
+      `同一批模拟提案 · ${design.proposal_slots} 个提案并发位 · ${design.review_slots} 个审核位（单审核位用作瓶颈对照）· ${design.seeds.length} 个配对种子`,
+      `Shared simulated proposals · ${design.proposal_slots} proposal slots · ${design.review_slots} review slots (serial review exposes the bottleneck) · ${design.seeds.length} paired seeds`,
+    )}</p>
+    <section class="scale-top">
+      <div class="row"><div class="actions">
+        ${select('scale-size', t('提案智能体', 'Proposal agents'), design.sizes, scaleSize)}
+        ${select('scale-deadline', t('模拟截止时间', 'Simulated deadline'), design.deadlines_ms, scaleDeadline, ' ms')}
+      </div><div class="hint">${t('同种子复用候选质量、时长、消息大小', 'Paired seeds share quality, service times, and payload sizes')}</div></div>
+      <div class="grid scale-grid">
+        <div><h2>${t('根节点完成审核 · 中位数', 'Root review completion · median')}</h2>
+          ${summaries
+            .map(
+              (
+                x,
+              ) => `<div class="scale-line"><div class="row"><span>${x.name}</span><strong>${num(x.finish)} ms</strong></div>
+          <div class="scale-track"><span class="${x.style}" style="width:${(100 * x.finish) / Math.max(...summaries.map((s) => s.finish))}%"></span></div></div>`,
+            )
+            .join('')}
+        </div>
+        <div><h2>${t('到截止时间时覆盖的提案', 'Proposals represented by deadline')}</h2>
+          ${summaries
+            .map(
+              (
+                x,
+              ) => `<div class="scale-line"><div class="row"><span>${x.name}</span><strong>${num(x.represented)} / ${num(scaleSize)}</strong></div>
+          <div class="scale-track"><span class="${x.style}" style="width:${(100 * x.represented) / scaleSize}%"></span></div></div>`,
+            )
+            .join('')}
+        </div>
+      </div>
+      <p>${t('分组必须先收齐本组提案，再把一个获胜项交给根节点。根节点可在所有组到齐前给出当前最优。', 'Each group waits for its members, then forwards one winner. The root can emit an incumbent before every group arrives.')}</p>
+    </section>
+    <section class="note">
+      <div class="row"><h2>${t('通信成本与决策质量', 'Communication and decision quality')}</h2><button id="scale-csv">CSV ↓</button></div>
+      <div class="scroll"><table><thead><tr>${[
+        t('结构', 'Topology'),
+        t('根排队 P95 · ms', 'Root wait P95 · ms'),
+        t('根接收 · KiB', 'Root traffic · KiB'),
+        t('全网 · KiB', 'Total traffic · KiB'),
+        t('审核工时 · ms', 'Review work · ms'),
+        t('截止前有结果', 'Decision by deadline'),
+        t('截止遗憾', 'Deadline regret'),
+        t('最终遗憾', 'Final regret'),
+      ]
+        .map((x) => `<th>${x}</th>`)
+        .join('')}</tr></thead>
+      <tbody>${summaries
+        .map(
+          (x) =>
+            `<tr>${cells([
+              x.name,
+              num(x.queue),
+              num(x.root / 1024),
+              num(x.bytes / 1024),
+              num(x.work),
+              x.count + ' / ' + design.seeds.length,
+              num(x.quality),
+              num(x.regret),
+            ])}</tr>`,
+        )
+        .join('')}</tbody></table></div>
+      <p>${t('表中为种子间中位数。遗憾是选中提案的真实成本减去该种子的全体候选最小成本。截止前无结果保留为空，并单报分母。', 'Values are medians across seeds. Regret is the selected true cost minus the lowest cost among all proposals for that seed. Runs with no decision by the deadline remain missing and are counted separately.')}</p>
+      <details><summary>${t('查看逐种子结果与协议摘要', 'Per-seed outcomes and protocol digest')}</summary>
+        <div class="scroll"><table><thead><tr>${[t('种子', 'Seed'), t('结构', 'Topology'), t('完工 ms', 'Completion ms'), t('截止覆盖', 'Deadline coverage'), t('截止遗憾', 'Deadline regret'), t('最终遗憾', 'Final regret')].map((x) => `<th>${x}</th>`).join('')}</tr></thead>
+        <tbody>${current
+          .map((r) => {
+            const d = r.deadlines.find((x) => x.deadline_ms === scaleDeadline);
+            return `<tr>${cells([r.seed, rowNames[r.topology], r.finish_ms, d.represented, num(d.regret), r.final_regret])}</tr>`;
+          })
+          .join('')}</tbody></table></div>
+        <p><code>${sha}</code></p>
+      </details>
+    </section>
+    <section class="note"><h2>${t('实验条件', 'Experimental conditions')}</h2>
+      <p>${t(
+        `每组 ${design.group_size} 个提案。精确筛选按真实成本选最小值，近似筛选先加噪声再排名，根节点按真实成本验收。模拟的工时、传输和评分误差来自设定分布。复跑可调整规模、种子、审核位、组大小和截止时间。`,
+        `Each group has up to ${design.group_size} proposals. Exact filtering ranks true cost, proxy filtering ranks noisy cost, and the root evaluates the true cost. Service times, transfer delays, and scoring errors use configured simulation assumptions. The CLI varies scale, seeds, slots, group size and deadlines.`,
+      )}</p><p><code>python -B -m swarmlab.scale --help</code></p>
+    </section>`;
+  $('#scale-size').onchange = (e) => {
+    scaleSize = Number(e.target.value);
+    show();
+    $('#scale-size').focus({ preventScroll: true });
+  };
+  $('#scale-deadline').onchange = (e) => {
+    scaleDeadline = Number(e.target.value);
+    show();
+    $('#scale-deadline').focus({ preventScroll: true });
+  };
+  $('#scale-csv').onclick = () =>
+    csv(
+      'Swarmlab-scaling-' + scaleSize + '-' + scaleDeadline + 'ms',
+      [
+        'protocol',
+        'agents',
+        'seed',
+        'topology',
+        'finish_ms',
+        'root_p95_wait_ms',
+        'root_bytes',
+        'messages',
+        'bytes',
+        'review_work_ms',
+        'final_regret',
+        'deadline_ms',
+        'represented',
+        'deadline_regret',
+      ],
+      current.map((r) => {
+        const d = r.deadlines.find((x) => x.deadline_ms === scaleDeadline);
+        return [
+          sha,
+          r.agents,
+          r.seed,
+          r.topology,
+          r.finish_ms,
+          r.root_p95_wait_ms,
+          r.root_bytes,
+          r.messages,
+          r.bytes,
+          r.review_work_ms,
+          r.final_regret,
+          d.deadline_ms,
+          d.represented,
+          d.regret,
+        ];
+      }),
+    );
+}
+
+window.addEventListener('popstate', () => {
+  swarmPreferences.updateURL();
+  restoreStudio();
+  if (online && tab === 'study') refresh().catch(failed);
+});
+restoreStudio();
+if (online) refresh().catch(failed);
+</script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'sha256-@@HASH@@';base-uri 'none';form-action 'none'">
+<title>Swarmlab · 多智能体运行分析</title><style>@@CSS@@
+@@LABCSS@@</style></head>
+<body>
+<header><div class="wrap head">@@BRAND@@
+<nav id="nav"><button data-view="home" data-icon="grid">运行总览</button><button data-view="schedule" data-icon="timeline">调度分析</button><button data-view="review" data-icon="scan">行为复核 <span id="badge"></span></button><button data-view="events" data-icon="list">事件明细</button><button hidden id="lab-nav" data-view="lab" data-icon="layers">实验台</button></nav>
+<div class="actions"><a class="return-home" data-swarm-page href="RESEARCH.html">← 主页</a><button class="pref-control" id="report-lang" type="button" lang="en">English</button><button class="pref-control theme-control" id="theme" title="切换深色模式" aria-label="切换深色模式"></button><button class="primary" id="export" data-icon="download">导出复核</button></div></div></header>
+<main class="wrap">
+<div class="titlebar"><div class="line"><h1 id="title">多智能体运行分析</h1><span id="status"></span></div><div class="switch"><span class="synthetic" id="run-type">合成任务</span><div class="select"><select id="run" aria-label="选择运行"></select></div></div></div>
+<div id="lab" hidden></div>
+<div id="home">
+<div id="public-home" hidden>
+<div id="public-stats"></div>
+<div class="layout">
+<section><div class="panelhead"><h2 data-icon="timeline">角色轨迹</h2><div class="seg" id="public-view"><button id="by-time">日志时间</button><button id="by-turn">事件顺序</button></div></div>
+<p class="public-note" id="public-axis"></p><div id="public-lanes" tabindex="0" role="region" aria-label="角色轨迹图"></div></section>
+<section><div class="panelhead"><h2 data-icon="chart">角色参与</h2><button id="public-events" class="text">全部事件 →</button></div><div id="public-roles" class="inside"></div></section>
+</div>
+<div class="layout">
+<section><div class="panelhead"><h2 data-icon="cube">模型用量</h2></div><div id="public-usage" class="inside"></div></section>
+<section><div class="panelhead"><h2 data-icon="scan">研究者标注</h2><button class="text" id="public-annotation-link">查看标注 →</button></div><div id="public-annotation-summary" class="inside"></div></section>
+</div>
+<div id="public-origin"></div>
+</div>
+<div id="instrumented-home">
+<div id="stats"></div>
+<div class="layout">
+<section class="graph"><div class="panelhead"><h2 data-icon="tree">协作关系</h2><div id="layer" class="seg"><button data-mode="task">任务依赖</button><button data-mode="handoff">智能体交接</button></div></div>
+<div class="sheet"><div id="canvas" tabindex="0" aria-label="可滚动的关系图"><div id="graph"></div></div>
+<div class="zoom"><button id="minus" aria-label="缩小" title="缩小">−</button><button id="fit" title="重置缩放">100%</button><button id="plus" aria-label="放大" title="放大">+</button></div>
+<span id="graphnote"></span></div></section>
+<section class="points"><div class="panelhead"><h2 data-icon="scan">待复核行为 <span class="count" id="pending"></span></h2><button class="text" id="all">查看全部 →</button></div><div id="highlights"></div></section>
+<section><div class="panelhead"><h2 data-icon="timeline">执行时间线</h2><div class="legend"><span><i class="act"></i>活动</span><span><i class="que"></i>排队</span><span><i class="retry"></i>退避</span><span id="other"><i class="more"></i>其他</span></div></div>
+<div id="plot" tabindex="0" aria-label="活动与等待时间线"></div><div id="focus"></div></section>
+<section><div class="panelhead"><h2 data-icon="pie">活动分布</h2><small>按任务</small></div><div id="pie"></div></section>
+</div>
+<div class="layout extra"><section><div class="panelhead"><h2 data-icon="swap">交接与恢复</h2></div><div class="inside" id="handoff"></div></section>
+<section><div class="panelhead"><h2 data-icon="cube">Token 与费用</h2></div><div class="inside"><div id="calls"></div><div id="cost"></div></div></section></div>
+<section class="issues"><div class="panelhead"><h2 data-icon="shield">数据完整度</h2><span id="quality"></span></div><div class="inside" id="notice"></div></section>
+</div>
+</div>
+<div id="review" hidden>
+<div id="public-review" hidden><section><div class="panelhead"><h2 data-icon="scan">研究者标注</h2></div><div class="inside" id="public-annotations"></div></section></div>
+<div id="instrumented-review">
+<section><div class="panelhead"><h2 data-icon="scan">行为复核</h2><div id="reviewfilter" class="seg"><button data-kind="all">全部</button><button data-kind="pending">待复核</button><button data-kind="keep">保留</button><button data-kind="skip">忽略</button></div></div>
+<div class="review-tools">
+<p>标记仅保留在本页。离开前可导出，下次在同一报告导入复核索引。</p>
+<input hidden id="review-file" type="file" accept=".json,application/json"><button id="restore-review" type="button">导入复核</button>
+</div><p role="status" id="review-status"></p><div id="cases"></div></section>
+<section><div class="panelhead"><h2 data-icon="tree">调度决策</h2></div><div class="inside" id="decisions"></div></section></div>
+</div>
+<div id="schedule" hidden>
+<div id="schedule-stats"></div>
+<div class="layout">
+<section id="schedule-path-panel"><div class="panelhead"><h2 data-icon="tree">依赖关键路径</h2><small>固定观测工作量</small></div><div id="schedule-path" class="inside"></div></section>
+<section><div class="panelhead"><h2 data-icon="shield">证据覆盖</h2></div><div id="schedule-coverage" class="inside"></div></section>
+</div>
+<div class="layout" id="schedule-wait-panel">
+<section><div class="panelhead"><h2 data-icon="wait">等待与占用</h2></div><div id="schedule-waits" class="inside"></div></section>
+<section><div class="panelhead"><h2 data-icon="clock">就绪到首次开始</h2></div><div id="schedule-ready" class="inside"></div></section>
+</div>
+</div>
+<div id="events" hidden><section id="records"><div class="panelhead"><h2 data-icon="list">事件明细 <span id="eventcount" class="count"></span></h2><div class="controls"><input type="search" id="filter" placeholder="查找任务、智能体、事件或编号" aria-label="筛选事件"><button id="reset">全部事件</button></div></div>
+<div id="scroll" tabindex="0" role="region" aria-label="事件记录"><table><thead id="instrumented-head"><tr><th>编号</th><th>相对起点</th><th>事件</th><th>任务</th><th>智能体</th><th>尝试</th><th>状态</th></tr></thead><thead id="public-head" hidden><tr><th>编号</th><th>时间 / 顺序</th><th>记录类型</th><th>角色</th><th>原始位置</th></tr></thead><tbody id="rows"></tbody></table><div id="none" hidden>没有匹配的事件</div></div></section></div>
+<footer><span id="subtitle"></span><details><summary>统计说明与版本</summary><p>Swarmlab · 仪表化样例采用合成任务，DeepSeek 实测样例调用真实模型。MAST 公共轨迹按日志字段展示，缺失指标保留为空。活动和等待各按时间并集统计，占比以运行耗时为分母，两者可重叠。累计工作按实例分别取并集再相加，活动分布按任务分别取并集再相加。蓝色百分比表示用量覆盖率。峰值为同时有明确活动的实例数，不表示 CPU 并行度。任务图只连接已声明的完成到开始依赖。费用按凭据与估算分列。</p><code id="digest"></code></details></footer>
+</main>
+<dialog id="drawer" aria-labelledby="detailname"><div class="panelhead"><h2 id="detailname">查看依据</h2><button id="close" aria-label="关闭" data-icon="close"></button></div><div id="detail"></div></dialog>
+<div role="status" id="message" hidden></div>
+<script>@@SCRIPT@@</script></body></html>
+

@@ -1,0 +1,7 @@
+# Keep pinned study inputs, evidence bundles and SHA256 checks byte-identical.
+* -text
+*.png binary
+*.gz binary
+*.zip binary
+/*.html linguist-generated=true
+/datasets/** linguist-vendored=true

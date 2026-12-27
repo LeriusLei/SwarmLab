@@ -1,0 +1,3 @@
+engine,slots,runs,all_roles_ok,scored,unscored,optimal,mean_proposal_loss_scored,mean_selection_loss_scored,mean_optimality_loss_scored
+langgraph-deepseek,2,1,0,1,0,0,22,9,31
+langgraph-local,2,1,1,1,0,1,0,0,0

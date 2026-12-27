@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.log
+*.sqlite*
+.env*
+api.txt
+.local/
+out/
+*.zip
+!datasets/frozen-1.zip
+!datasets/frozen-4.zip
+!datasets/scale-study.zip
+out-capture*.json
+captures/
+node_modules/

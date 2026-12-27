@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-@sha@'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="studio" content="offline">
+  <title>Swarmlab · 多智能体研究台</title>
+  <style>@css@</style>
+</head>
+<body>
+<header>
+  <div class="row">
+    <div class="workbench-lockup">@brand@ <small data-i18n="brand"></small></div>
+    <nav aria-label="Research workbench">
+      <button data-tab="team" data-i18n="team"></button>
+      <button data-tab="study" data-i18n="study"></button>
+      <button data-tab="scale" data-i18n="scale"></button>
+      <a data-swarm-page href="LAB.html" data-i18n="jobshop"></a>
+      <a data-swarm-page href="Swarmlab.html" data-i18n="traces"></a>
+    </nav>
+    <div class="actions">
+      <button class="pref-control" id="lang" lang="en">English</button>
+      <button class="pref-control theme-control" id="theme" type="button"></button>
+      <button class="primary" data-tab="new" data-i18n="new"></button>
+    </div>
+  </div>
+</header>
+<main><div id="notice" role="status"></div><div id="content"></div></main>
+<script>@script@</script>
+</body>
+</html>

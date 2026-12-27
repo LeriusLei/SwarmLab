@@ -1,0 +1,20 @@
+{
+  "case95626-spans.json": "unknown",
+  "case95626-enhanced.json": "ack_only",
+  "case70581-spans.json": "unknown",
+  "case70581-enhanced.json": "insufficient",
+  "case10042-spans.json": "unknown",
+  "case10042-enhanced.json": "pass",
+  "case60817-spans.json": "unknown",
+  "case60817-enhanced.json": "unknown",
+  "case20300-spans.json": "unknown",
+  "case20300-enhanced.json": "dependency+queue:2000",
+  "case14063-spans.json": "unknown",
+  "case14063-enhanced.json": "unknown",
+  "case51682-spans.json": "unknown",
+  "case51682-enhanced.json": "USD:0.004",
+  "case60645-spans.json": "unknown",
+  "case60645-enhanced.json": "queue:2000",
+  "case10681-spans.json": "unknown",
+  "case10681-enhanced.json": "dependency:2000"
+}

@@ -1,0 +1,215 @@
+/* Shared workbench and report palette. Charts retain separate series colors. */
+:root {
+  --bg: #f7f5ef;
+  --panel: #fffefa;
+  --ink: #241f16;
+  --sub: #635b4d;
+  --dim: var(--sub);
+  --border: #e1dacc;
+  --tint: #f2eee4;
+  --soft: #f8edcd;
+  --dots: #e4dccb;
+  --primary: #78530c;
+  --gold: #ffce4a;
+  --gold-hover: #f2b929;
+  --focus: #a46d05;
+  --on-gold: #241b09;
+  --shadow: 0 6px 18px #39280a08;
+  color-scheme: light;
+}
+:root.dark {
+  --bg: #191714;
+  --panel: #24211b;
+  --ink: #fff5e0;
+  --sub: #c3b8a3;
+  --border: #494135;
+  --tint: #332d24;
+  --soft: #403421;
+  --dots: #494033;
+  --primary: #ffd66b;
+  --focus: #ffcf58;
+  --shadow: 0 6px 18px #0a08052e;
+  color-scheme: dark;
+}
+header {
+  border-top: 3px solid var(--gold);
+}
+:root .primary {
+  background: var(--gold);
+  color: var(--on-gold);
+  border-color: var(--gold);
+}
+:root .primary:hover {
+  background: var(--gold-hover);
+  color: var(--on-gold);
+  border-color: var(--gold-hover);
+}
+header :is(.pref-control, .return-home) {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  min-height: 34px;
+  border-radius: 8px;
+}
+header :is(.pref-control, .return-home):hover {
+  color: var(--ink);
+  background: var(--soft);
+  border-color: var(--focus);
+}
+header #theme.theme-control {
+  font-size: 18px;
+  border: 1px solid var(--border);
+  color: var(--ink);
+  background: var(--panel);
+  min-width: 34px;
+  padding: 6px;
+  line-height: 1;
+}
+header #theme.theme-control:hover {
+  background: var(--soft);
+  border-color: var(--focus);
+}
+header nav :is([aria-current], [aria-pressed='true']) {
+  color: var(--ink);
+  background: var(--soft);
+  border-bottom-color: var(--gold);
+}
+header nav button:hover {
+  color: var(--ink);
+  border-bottom-color: var(--gold);
+}
+:root :is(button, select, input, summary, a, [tabindex]):focus-visible {
+  outline-color: var(--focus);
+}
+:root.dark .swarm-wordmark {
+  background: var(--gold);
+  padding: 2px 3px 2px 5px;
+}
+:root.dark .swarm-bee {
+  filter: drop-shadow(0 0 1px #ffe2a4);
+}
+@media (max-width: 390px) {
+  header .pref-control {
+    padding-inline: 5px;
+  }
+  header #theme.theme-control {
+    font-size: 18px;
+    border: 1px solid var(--border);
+    color: var(--ink);
+    background: var(--panel);
+    min-width: 30px;
+  }
+}
+.swarm-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: inherit;
+  font:
+    800 20px/1 'Segoe UI',
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.045em;
+  text-decoration: none;
+  white-space: nowrap;
+  border-radius: 8px;
+}
+.swarm-brand:focus-visible,
+.return-home:focus-visible {
+  outline: 3px solid #be8a18;
+  outline-offset: 3px;
+}
+.swarm-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  color: #221d14;
+  line-height: 1;
+  padding: 3px 0;
+  border-radius: 5px;
+}
+.swarm-wordmark span {
+  padding: 0.07em 0.16em 0.12em;
+  border-radius: 4px;
+  color: #ffd45b;
+  background: #221d14;
+}
+.swarm-bee {
+  position: relative;
+  display: block;
+  width: 33px;
+  height: 30px;
+  flex: none;
+  transform: rotate(-18deg);
+}
+.swarm-bee::before,
+.swarm-bee::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 8px;
+  width: 11px;
+  height: 11px;
+  background: #fff0c3;
+  border: 1.5px solid #514023;
+  border-radius: 80% 50% 50% 40%;
+  transform: rotate(-28deg);
+}
+.swarm-bee::after {
+  left: 15px;
+  transform: rotate(24deg);
+}
+.swarm-bee i {
+  position: absolute;
+  z-index: 1;
+  top: 11px;
+  left: 3px;
+  width: 26px;
+  height: 16px;
+  border: 2px solid #261d12;
+  border-radius: 55% 50% 48% 55%;
+  background: linear-gradient(
+    90deg,
+    #ffc545 0 24%,
+    #261d12 24% 40%,
+    #ffc545 40% 61%,
+    #261d12 61% 76%,
+    #ffc545 76%
+  );
+}
+.swarm-bee b {
+  position: absolute;
+  z-index: 2;
+  top: 16px;
+  right: 7px;
+  width: 2.5px;
+  height: 2.5px;
+  border-radius: 50%;
+  background: #261d12;
+}
+.return-home {
+  flex: none;
+  white-space: nowrap;
+  padding: 7px 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--ink, var(--text, inherit));
+  text-decoration: none;
+  font-size: 13px;
+}
+.return-home:hover {
+  border-color: var(--focus);
+}
+@media (max-width: 600px) {
+  .swarm-brand {
+    font-size: 17px;
+    gap: 4px;
+  }
+  .swarm-bee {
+    transform: rotate(-18deg) scale(0.89);
+    transform-origin: center;
+  }
+  .return-home {
+    padding: 6px 7px;
+  }
+}
