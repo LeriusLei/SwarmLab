@@ -3,7 +3,31 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
-  offline:
+  runner:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python: "3.11"
+          - os: windows-latest
+            python: "3.12"
+          - os: macos-latest
+            python: "3.13"
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Check distribution and exercise the standard-library runner
+        run: python -B -S -m swarmlab.studio --doctor --data-dir out/check
+      - run: python -m pip install -r requirements.txt pytest
+      - run: python -B -m pytest -q tests -p no:cacheprovider
+  browser:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -16,6 +40,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: python -m pip install -r requirements.txt pytest
-      - run: python -B -m pytest -q tests -p no:cacheprovider
+      - run: python -B tools/distribution.py
       - run: node tests/research.cjs --unit
+      - run: npm install --no-save --ignore-scripts playwright@1.56.1
+      - run: python -m pip install -r requirements.txt
+      - name: Offline reports and local study lifecycle
+        run: |
+          mkdir -p out
+          export CHROME_BIN="$(command -v google-chrome)"
+          python -B -m swarmlab report examples/demo.jsonl examples/deepseek.jsonl examples/langgraph.jsonl examples/openai-agents.jsonl examples/dns-failure.jsonl -o out/trace.html
+          node tests/research.cjs
+          node tests/lab_reader.cjs LAB.html
+          node tests/mast_reader.cjs Swarmlab.html
+          node tests/reader.cjs out/trace.html
+          node tests/studio.cjs

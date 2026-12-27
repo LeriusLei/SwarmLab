@@ -66,7 +66,26 @@ function summarizeCapture(data) {
   };
 }
 let imported = null,
-  importSequence = 0;
+  importSequence = 0,
+  captureError = false;
+function taskCsv(rows, name = 'tasks') {
+  csv(
+    name,
+    [
+      'id',
+      'parent_ids',
+      'ready_us',
+      'start_us',
+      'end_us',
+      'failed',
+      'input_tokens',
+      'output_tokens',
+      'wait_us',
+    ],
+    rows.map(([ps, r, s, e, ...rest], i) => [i, ps.join('|'), r, s, e, ...rest, s - r]),
+  );
+}
+
 function captureWidget() {
   const box = document.createElement('section');
   box.id = 'importer';
@@ -86,11 +105,11 @@ function captureWidget() {
   root.append(box);
   function draw() {
     const target = $('#capture-results');
-    if (!imported) {
+    if (!imported && !captureError) {
       target.textContent = '';
       return;
     }
-    if (imported.error) {
+    if (captureError && !imported) {
       target.textContent = t(
         '文件不符合采集格式或超出限制，未导入。',
         'Invalid capture or size limit exceeded. Nothing imported.',
@@ -100,9 +119,14 @@ function captureWidget() {
     const { rows, peak, path, wall, p95, failures, edges, known, tokens, busy, sample } = imported;
     const ms = (n) => num(n / 1000) + ' ms';
     target.innerHTML =
+      (captureError
+        ? '<p>' +
+          t('文件无效，已保留上次数据。', 'Invalid capture. Previous data retained.') +
+          '</p>'
+        : '') +
       '<strong>' +
       (sample
-        ? t('上方团队样例 · 用量未分摊', 'Team sample above · no per-task usage')
+        ? describeRun(imported) + t(' · 用量未分摊', ' · no per-task usage')
         : t('本地文件', 'Local capture')) +
       '</strong>' +
       cards([
@@ -131,44 +155,24 @@ function captureWidget() {
       '</button><button id="capture-clear">' +
       t('清除', 'Clear') +
       '</button></div>';
-    $('#capture-csv').onclick = () =>
-      csv(
-        'tasks',
-        [
-          'id',
-          'parent_ids',
-          'ready_us',
-          'start_us',
-          'end_us',
-          'failed',
-          'input_tokens',
-          'output_tokens',
-          'wait_us',
-        ],
-        rows.map(([ps, r, s, e, ...rest], i) => [i, ps.join('|'), r, s, e, ...rest, s - r]),
-      );
+    $('#capture-csv').onclick = () => taskCsv(rows);
+    const compare = document.createElement('button');
+    compare.dataset.tab = 'runs';
+    compare.textContent = t('打开运行对照 →', 'Open comparison →');
+    target.lastChild.append(compare);
     $('#capture-clear').onclick = () => {
       importSequence++;
       imported = null;
+      captureError = false;
+      runIssue = '';
       draw();
     };
   }
   $('#sample-capture').onclick = () => {
     importSequence++;
-    const lanes = db.teams[index].lanes;
-    const tasks = roles.map((k) => [
-      k === 'choose' ? [0, 1, 2] : [],
-      ...lanes[k],
-      db.teams[index].orders[k] ? 0 : 1,
-      null,
-      null,
-    ]);
-    const ids = [0, 1, 2].sort((a, b) => tasks[a][1] - tasks[b][1]);
-    imported = {
-      ...summarizeCapture([1, [...ids.map((i) => tasks[i]), tasks[3]]]),
-      sample: true,
-      index,
-    };
+    imported = captureSample(index);
+    runIssue = '';
+    captureError = false;
     draw();
   };
   $('#capture-file').onchange = async (e) => {
@@ -177,16 +181,18 @@ function captureWidget() {
     e.target.value = '';
     const seq = ++importSequence;
     try {
-      if (file.size > 8388608) throw new Error('size');
-      const raw = await file.text();
+      const value = await readCapture(file);
       if (seq !== importSequence) return;
-      imported = summarizeCapture(JSON.parse(raw));
+      captureError = false;
+      imported = value;
+      runIssue = '';
     } catch {
       if (seq !== importSequence) return;
-      imported = { error: true };
+      captureError = true;
     }
     if (tab === 'team') draw();
+    else if (tab === 'runs') renderRuns();
   };
-  if (imported?.sample && imported.index !== index) imported = null;
+
   draw();
 }

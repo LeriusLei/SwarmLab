@@ -3,11 +3,12 @@ const $ = (s) => document.querySelector(s),
   root = $('#content');
 const token = $('meta[name=studio]').content,
   online = token !== 'offline';
-const views = ['team', 'study', 'scale', 'new'];
+const views = ['team', 'runs', 'study', 'scale', 'new'];
 const t = (zh, en) => (swarmPreferences.english ? en : zh);
 const navigation = {
   brand: ['研究台', 'Research'],
   team: ['智能体协作', 'Team'],
+  runs: ['我的运行', 'My runs'],
   study: ['调度对照', 'Scheduling'],
   scale: ['规模实验', 'Scaling'],
   jobshop: ['大规模求解 ↗', 'Job-shop ↗'],
@@ -147,6 +148,8 @@ const statusText = (status) =>
     done: t('已完成', 'Complete'),
     failed: t('未完成', 'Incomplete'),
     locked: t('锁定', 'Locked'),
+    interrupted: t('意外中断', 'Interrupted'),
+    incompatible: t('运行环境已变化', 'Environment changed'),
     invalid: t('校验异常', 'Invalid'),
   })[status];
 
@@ -351,12 +354,38 @@ function renderStudy() {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
+  if (s.status === 'incompatible') {
+    const warning = document.createElement('p');
+    warning.textContent = t(
+      '当前 Python、系统、时钟或处理器配置与冻结时不同。请在原环境继续，或新建实验。',
+      'The Python version, OS, clock or CPU configuration changed. Resume in the original environment or create a new study.',
+    );
+    root.lastElementChild.append(warning);
+  }
+  if (s.status === 'interrupted') {
+    const warning = document.createElement('p');
+    warning.textContent = t(
+      `原进程已退出，已保存 ${s.progress} / ${d.order.length} 对。恢复时保留旧锁记录，校验已有结果后继续。`,
+      `The process exited with ${s.progress} / ${d.order.length} pairs saved. Recovery archives the old lock and verifies existing results before continuing.`,
+    );
+    const resume = document.createElement('button');
+    resume.id = 'run';
+    resume.className = 'primary';
+    resume.textContent = t('恢复并继续', 'Recover and resume');
+    root.lastElementChild.append(warning, resume);
+  }
   if ($('#run')) {
     const busy = mine.find((item) => item.status === 'running');
     if (busy) {
       $('#run').disabled = true;
       $('#run').textContent = t('另一实验运行中，请稍候', 'Another study is running');
-    } else $('#run').onclick = () => act('run', { id: s.id, sha: s.sha });
+    } else
+      $('#run').onclick = async (event) => {
+        const button = event.currentTarget;
+        button.disabled = true;
+        await act(s.status === 'interrupted' ? 'recover' : 'run', { id: s.id, sha: s.sha });
+        if (button.isConnected) button.disabled = false;
+      };
   }
 }
 function renderNew() {
@@ -367,7 +396,7 @@ function renderNew() {
       `<em>${online ? t('仅本机运行', 'Local session') : t('离线快照', 'Offline snapshot')}</em>`,
     ) +
     (!online
-      ? `<section><h2>${t('启动本地研究台', 'Start the local workbench')}</h2><p>${t('双击项目目录中的', 'Open')} <code>Start-Swarmlab.cmd</code>${t('，在自动打开的页面创建实验。需要 Python 3.11 或更高版本。', ' to create studies. Requires Python 3.11 or newer.')}</p><button data-tab="study">${t('先查看配对示例 →', 'View example pairs →')}</button></section>`
+      ? `<section><h2>${t('启动本地研究台', 'Start the local workbench')}</h2><p>${t('双击项目目录中的', 'Open')} <code>Start-Swarmlab.cmd</code>${t('，在自动打开的页面创建实验。需要 Python 3.11 或更高版本。', ' to create studies. Requires Python 3.11 or newer.')}</p><p>${t('macOS 和 Linux 用户可在项目目录运行', 'On macOS or Linux, run')} <code>sh start-swarmlab.sh</code></p><p>${t('遇到启动问题可在项目目录运行', 'For startup diagnostics, run')} <code>python -B -m swarmlab.studio --doctor</code></p><button data-tab="study">${t('先查看配对示例 →', 'View example pairs →')}</button></section>`
       : `<section class="config"><h2>${t('1　选择工作负载', 'Workload')}</h2><p>${t('每个算例与种子用相同的候选空间比较先到先派和长路径优先。', 'Each case and seed pairs FIFO with critical-path priority on shared candidate workloads.')}</p><div class="checks">${['ft06', 'ft10', 'la16', 'abz5'].map((k, i) => `<label><input type="checkbox" value="${k}" ${i < 2 ? 'checked' : ''}> ${k}</label>`).join('')}</div>
  <div class="form"><label>${t('逻辑智能体', 'Logical agents')}<select id="agents"><option>16</option><option selected>64</option><option>128</option><option>256</option><option>512</option><option>1024</option><option>2048</option><option>4096</option><option>8192</option></select></label><label>${t('工作进程', 'Worker processes')}<select id="workers"><option>1</option><option selected>2</option><option>4</option></select></label><label>${t('种子（最多 8 个，不重复）', 'Seeds (up to 8 unique values)')}<input id="seeds" value="11, 23" maxlength="96"></label><label>${t('主要评估预算 %', 'Primary work cap %')}<input type="number" min="1" max="100" id="budget" value="25"></label></div>
  <h2>${t('2　确认比较方法', 'Comparison')}</h2><p>${t('4 层、10% 探索率。主指标为完整配对的平均最优差距之差。缺失不插补。全预算和时间截点为辅助指标。', 'Four layers and 10% exploration. Primary outcome is the mean paired difference in optimality gaps. Missing outcomes stay blank. Full-budget and timed outcomes are secondary.')}</p>
@@ -514,6 +543,7 @@ function renderNew() {
 function rememberStudio(push = false) {
   const options = {
     team: { run: index || null },
+    runs: {},
     study: { archive: selected, scope: selectedCase === '*' ? null : selectedCase },
     scale: { size: scaleSize, deadline: scaleDeadline },
     new: {},
@@ -552,7 +582,9 @@ function show(next = tab, push = false) {
   document
     .querySelectorAll('header [data-tab]')
     .forEach((b) => b.setAttribute('aria-pressed', b.dataset.tab === tab));
-  ({ team: renderTeam, study: renderStudy, scale: renderScale, new: renderNew })[tab]();
+  ({ team: renderTeam, runs: renderRuns, study: renderStudy, scale: renderScale, new: renderNew })[
+    tab
+  ]();
   root.querySelectorAll('details').forEach((d, i) => {
     if (details[i]) d.open = true;
   });
@@ -583,8 +615,11 @@ async function readStudies() {
     displayNotice();
   }
   if (changed && tab === 'study') show();
-  if (mine.some((s) => s.status === 'running'))
-    poll = setTimeout(() => refresh().catch(failed), 1500);
+  if (mine.some((s) => s.status === 'running') || tab === 'study')
+    poll = setTimeout(
+      () => refresh().catch(failed),
+      mine.some((s) => s.status === 'running') ? 1500 : 10000,
+    );
 }
 function displayNotice() {
   const box = $('#notice');

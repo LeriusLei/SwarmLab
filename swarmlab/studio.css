@@ -672,3 +672,101 @@ main section.note {
   background: var(--soft);
   color: var(--ink);
 }
+.run-grid {
+  margin-bottom: 18px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.run-card.hover {
+  border-color: var(--primary);
+  background: var(--soft);
+}
+.run-card h2 b {
+  display: inline-block;
+  padding: 2px 10px;
+  margin-right: 10px;
+  background: var(--gold);
+  color: var(--on-gold);
+  border-radius: 7px;
+}
+.run-card .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.run-card button {
+  padding: 6px 12px;
+}
+.run-card .drop-run {
+  width: 100%;
+  padding: 42px 10px;
+  margin-top: 16px;
+  border: 2px dashed var(--border);
+  display: grid;
+  gap: 6px;
+}
+.run-head {
+  margin: 16px 0 8px;
+}
+.run-head strong {
+  font-size: 26px;
+}
+.run-card svg {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+}
+.run-card .swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+  margin-right: 4px;
+}
+.run-card .legend {
+  gap: 0;
+}
+.run-card .swatch.active {
+  margin-left: 16px;
+}
+.run-card .wait {
+  background: #d89316;
+}
+.run-card .active {
+  background: #148b7a;
+}
+.run-tools {
+  justify-content: flex-start;
+  gap: 8px;
+  margin-top: 14px;
+}
+.run-help pre {
+  background: var(--tint);
+  border-radius: 10px;
+  padding: 18px;
+  overflow-x: auto;
+}
+.run-report table {
+  min-width: 520px;
+}
+.run-report td:not(:first-child),
+.run-report th:not(:first-child) {
+  text-align: right;
+}
+#run-issue:not(:empty) {
+  color: var(--orange);
+  margin: 8px 0;
+}
+@media (max-width: 1280px) {
+  nav button,
+  nav a {
+    padding: 7px 9px;
+  }
+}
+@media (max-width: 840px) {
+  .run-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}

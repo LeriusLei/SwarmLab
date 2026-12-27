@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-bBMAdsh548zbBv6Vg7GGNyOa32rZJ6Xx2f4KJpxKOdE='; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-YxwE0PSLBwxUKKvA1zsoe2BuSQkFadBW1xTT3PuXFuo='; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="studio" content="offline">
   <title>Swarmlab · 多智能体研究台</title>
   <style>* {
@@ -680,6 +680,104 @@ main section.note {
   background: var(--soft);
   color: var(--ink);
 }
+.run-grid {
+  margin-bottom: 18px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.run-card.hover {
+  border-color: var(--primary);
+  background: var(--soft);
+}
+.run-card h2 b {
+  display: inline-block;
+  padding: 2px 10px;
+  margin-right: 10px;
+  background: var(--gold);
+  color: var(--on-gold);
+  border-radius: 7px;
+}
+.run-card .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.run-card button {
+  padding: 6px 12px;
+}
+.run-card .drop-run {
+  width: 100%;
+  padding: 42px 10px;
+  margin-top: 16px;
+  border: 2px dashed var(--border);
+  display: grid;
+  gap: 6px;
+}
+.run-head {
+  margin: 16px 0 8px;
+}
+.run-head strong {
+  font-size: 26px;
+}
+.run-card svg {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+}
+.run-card .swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+  margin-right: 4px;
+}
+.run-card .legend {
+  gap: 0;
+}
+.run-card .swatch.active {
+  margin-left: 16px;
+}
+.run-card .wait {
+  background: #d89316;
+}
+.run-card .active {
+  background: #148b7a;
+}
+.run-tools {
+  justify-content: flex-start;
+  gap: 8px;
+  margin-top: 14px;
+}
+.run-help pre {
+  background: var(--tint);
+  border-radius: 10px;
+  padding: 18px;
+  overflow-x: auto;
+}
+.run-report table {
+  min-width: 520px;
+}
+.run-report td:not(:first-child),
+.run-report th:not(:first-child) {
+  text-align: right;
+}
+#run-issue:not(:empty) {
+  color: var(--orange);
+  margin: 8px 0;
+}
+@media (max-width: 1280px) {
+  nav button,
+  nav a {
+    padding: 7px 9px;
+  }
+}
+@media (max-width: 840px) {
+  .run-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
 
 /* Shared workbench and report palette. Charts retain separate series colors. */
 :root {
@@ -908,6 +1006,7 @@ header nav button:hover {
  <small data-i18n="brand"></small></div>
     <nav aria-label="Research workbench">
       <button data-tab="team" data-i18n="team"></button>
+      <button data-tab="runs" data-i18n="runs"></button>
       <button data-tab="study" data-i18n="study"></button>
       <button data-tab="scale" data-i18n="scale"></button>
       <a data-swarm-page href="LAB.html" data-i18n="jobshop"></a>
@@ -1029,11 +1128,12 @@ const $ = (s) => document.querySelector(s),
   root = $('#content');
 const token = $('meta[name=studio]').content,
   online = token !== 'offline';
-const views = ['team', 'study', 'scale', 'new'];
+const views = ['team', 'runs', 'study', 'scale', 'new'];
 const t = (zh, en) => (swarmPreferences.english ? en : zh);
 const navigation = {
   brand: ['研究台', 'Research'],
   team: ['智能体协作', 'Team'],
+  runs: ['我的运行', 'My runs'],
   study: ['调度对照', 'Scheduling'],
   scale: ['规模实验', 'Scaling'],
   jobshop: ['大规模求解 ↗', 'Job-shop ↗'],
@@ -1173,6 +1273,8 @@ const statusText = (status) =>
     done: t('已完成', 'Complete'),
     failed: t('未完成', 'Incomplete'),
     locked: t('锁定', 'Locked'),
+    interrupted: t('意外中断', 'Interrupted'),
+    incompatible: t('运行环境已变化', 'Environment changed'),
     invalid: t('校验异常', 'Invalid'),
   })[status];
 
@@ -1377,12 +1479,38 @@ function renderStudy() {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
+  if (s.status === 'incompatible') {
+    const warning = document.createElement('p');
+    warning.textContent = t(
+      '当前 Python、系统、时钟或处理器配置与冻结时不同。请在原环境继续，或新建实验。',
+      'The Python version, OS, clock or CPU configuration changed. Resume in the original environment or create a new study.',
+    );
+    root.lastElementChild.append(warning);
+  }
+  if (s.status === 'interrupted') {
+    const warning = document.createElement('p');
+    warning.textContent = t(
+      `原进程已退出，已保存 ${s.progress} / ${d.order.length} 对。恢复时保留旧锁记录，校验已有结果后继续。`,
+      `The process exited with ${s.progress} / ${d.order.length} pairs saved. Recovery archives the old lock and verifies existing results before continuing.`,
+    );
+    const resume = document.createElement('button');
+    resume.id = 'run';
+    resume.className = 'primary';
+    resume.textContent = t('恢复并继续', 'Recover and resume');
+    root.lastElementChild.append(warning, resume);
+  }
   if ($('#run')) {
     const busy = mine.find((item) => item.status === 'running');
     if (busy) {
       $('#run').disabled = true;
       $('#run').textContent = t('另一实验运行中，请稍候', 'Another study is running');
-    } else $('#run').onclick = () => act('run', { id: s.id, sha: s.sha });
+    } else
+      $('#run').onclick = async (event) => {
+        const button = event.currentTarget;
+        button.disabled = true;
+        await act(s.status === 'interrupted' ? 'recover' : 'run', { id: s.id, sha: s.sha });
+        if (button.isConnected) button.disabled = false;
+      };
   }
 }
 function renderNew() {
@@ -1393,7 +1521,7 @@ function renderNew() {
       `<em>${online ? t('仅本机运行', 'Local session') : t('离线快照', 'Offline snapshot')}</em>`,
     ) +
     (!online
-      ? `<section><h2>${t('启动本地研究台', 'Start the local workbench')}</h2><p>${t('双击项目目录中的', 'Open')} <code>Start-Swarmlab.cmd</code>${t('，在自动打开的页面创建实验。需要 Python 3.11 或更高版本。', ' to create studies. Requires Python 3.11 or newer.')}</p><button data-tab="study">${t('先查看配对示例 →', 'View example pairs →')}</button></section>`
+      ? `<section><h2>${t('启动本地研究台', 'Start the local workbench')}</h2><p>${t('双击项目目录中的', 'Open')} <code>Start-Swarmlab.cmd</code>${t('，在自动打开的页面创建实验。需要 Python 3.11 或更高版本。', ' to create studies. Requires Python 3.11 or newer.')}</p><p>${t('macOS 和 Linux 用户可在项目目录运行', 'On macOS or Linux, run')} <code>sh start-swarmlab.sh</code></p><p>${t('遇到启动问题可在项目目录运行', 'For startup diagnostics, run')} <code>python -B -m swarmlab.studio --doctor</code></p><button data-tab="study">${t('先查看配对示例 →', 'View example pairs →')}</button></section>`
       : `<section class="config"><h2>${t('1　选择工作负载', 'Workload')}</h2><p>${t('每个算例与种子用相同的候选空间比较先到先派和长路径优先。', 'Each case and seed pairs FIFO with critical-path priority on shared candidate workloads.')}</p><div class="checks">${['ft06', 'ft10', 'la16', 'abz5'].map((k, i) => `<label><input type="checkbox" value="${k}" ${i < 2 ? 'checked' : ''}> ${k}</label>`).join('')}</div>
  <div class="form"><label>${t('逻辑智能体', 'Logical agents')}<select id="agents"><option>16</option><option selected>64</option><option>128</option><option>256</option><option>512</option><option>1024</option><option>2048</option><option>4096</option><option>8192</option></select></label><label>${t('工作进程', 'Worker processes')}<select id="workers"><option>1</option><option selected>2</option><option>4</option></select></label><label>${t('种子（最多 8 个，不重复）', 'Seeds (up to 8 unique values)')}<input id="seeds" value="11, 23" maxlength="96"></label><label>${t('主要评估预算 %', 'Primary work cap %')}<input type="number" min="1" max="100" id="budget" value="25"></label></div>
  <h2>${t('2　确认比较方法', 'Comparison')}</h2><p>${t('4 层、10% 探索率。主指标为完整配对的平均最优差距之差。缺失不插补。全预算和时间截点为辅助指标。', 'Four layers and 10% exploration. Primary outcome is the mean paired difference in optimality gaps. Missing outcomes stay blank. Full-budget and timed outcomes are secondary.')}</p>
@@ -1540,6 +1668,7 @@ function renderNew() {
 function rememberStudio(push = false) {
   const options = {
     team: { run: index || null },
+    runs: {},
     study: { archive: selected, scope: selectedCase === '*' ? null : selectedCase },
     scale: { size: scaleSize, deadline: scaleDeadline },
     new: {},
@@ -1578,7 +1707,9 @@ function show(next = tab, push = false) {
   document
     .querySelectorAll('header [data-tab]')
     .forEach((b) => b.setAttribute('aria-pressed', b.dataset.tab === tab));
-  ({ team: renderTeam, study: renderStudy, scale: renderScale, new: renderNew })[tab]();
+  ({ team: renderTeam, runs: renderRuns, study: renderStudy, scale: renderScale, new: renderNew })[
+    tab
+  ]();
   root.querySelectorAll('details').forEach((d, i) => {
     if (details[i]) d.open = true;
   });
@@ -1609,8 +1740,11 @@ async function readStudies() {
     displayNotice();
   }
   if (changed && tab === 'study') show();
-  if (mine.some((s) => s.status === 'running'))
-    poll = setTimeout(() => refresh().catch(failed), 1500);
+  if (mine.some((s) => s.status === 'running') || tab === 'study')
+    poll = setTimeout(
+      () => refresh().catch(failed),
+      mine.some((s) => s.status === 'running') ? 1500 : 10000,
+    );
 }
 function displayNotice() {
   const box = $('#notice');
@@ -1754,7 +1888,26 @@ function summarizeCapture(data) {
   };
 }
 let imported = null,
-  importSequence = 0;
+  importSequence = 0,
+  captureError = false;
+function taskCsv(rows, name = 'tasks') {
+  csv(
+    name,
+    [
+      'id',
+      'parent_ids',
+      'ready_us',
+      'start_us',
+      'end_us',
+      'failed',
+      'input_tokens',
+      'output_tokens',
+      'wait_us',
+    ],
+    rows.map(([ps, r, s, e, ...rest], i) => [i, ps.join('|'), r, s, e, ...rest, s - r]),
+  );
+}
+
 function captureWidget() {
   const box = document.createElement('section');
   box.id = 'importer';
@@ -1774,11 +1927,11 @@ function captureWidget() {
   root.append(box);
   function draw() {
     const target = $('#capture-results');
-    if (!imported) {
+    if (!imported && !captureError) {
       target.textContent = '';
       return;
     }
-    if (imported.error) {
+    if (captureError && !imported) {
       target.textContent = t(
         '文件不符合采集格式或超出限制，未导入。',
         'Invalid capture or size limit exceeded. Nothing imported.',
@@ -1788,9 +1941,14 @@ function captureWidget() {
     const { rows, peak, path, wall, p95, failures, edges, known, tokens, busy, sample } = imported;
     const ms = (n) => num(n / 1000) + ' ms';
     target.innerHTML =
+      (captureError
+        ? '<p>' +
+          t('文件无效，已保留上次数据。', 'Invalid capture. Previous data retained.') +
+          '</p>'
+        : '') +
       '<strong>' +
       (sample
-        ? t('上方团队样例 · 用量未分摊', 'Team sample above · no per-task usage')
+        ? describeRun(imported) + t(' · 用量未分摊', ' · no per-task usage')
         : t('本地文件', 'Local capture')) +
       '</strong>' +
       cards([
@@ -1819,44 +1977,24 @@ function captureWidget() {
       '</button><button id="capture-clear">' +
       t('清除', 'Clear') +
       '</button></div>';
-    $('#capture-csv').onclick = () =>
-      csv(
-        'tasks',
-        [
-          'id',
-          'parent_ids',
-          'ready_us',
-          'start_us',
-          'end_us',
-          'failed',
-          'input_tokens',
-          'output_tokens',
-          'wait_us',
-        ],
-        rows.map(([ps, r, s, e, ...rest], i) => [i, ps.join('|'), r, s, e, ...rest, s - r]),
-      );
+    $('#capture-csv').onclick = () => taskCsv(rows);
+    const compare = document.createElement('button');
+    compare.dataset.tab = 'runs';
+    compare.textContent = t('打开运行对照 →', 'Open comparison →');
+    target.lastChild.append(compare);
     $('#capture-clear').onclick = () => {
       importSequence++;
       imported = null;
+      captureError = false;
+      runIssue = '';
       draw();
     };
   }
   $('#sample-capture').onclick = () => {
     importSequence++;
-    const lanes = db.teams[index].lanes;
-    const tasks = roles.map((k) => [
-      k === 'choose' ? [0, 1, 2] : [],
-      ...lanes[k],
-      db.teams[index].orders[k] ? 0 : 1,
-      null,
-      null,
-    ]);
-    const ids = [0, 1, 2].sort((a, b) => tasks[a][1] - tasks[b][1]);
-    imported = {
-      ...summarizeCapture([1, [...ids.map((i) => tasks[i]), tasks[3]]]),
-      sample: true,
-      index,
-    };
+    imported = captureSample(index);
+    runIssue = '';
+    captureError = false;
     draw();
   };
   $('#capture-file').onchange = async (e) => {
@@ -1865,18 +2003,313 @@ function captureWidget() {
     e.target.value = '';
     const seq = ++importSequence;
     try {
-      if (file.size > 8388608) throw new Error('size');
-      const raw = await file.text();
+      const value = await readCapture(file);
       if (seq !== importSequence) return;
-      imported = summarizeCapture(JSON.parse(raw));
+      captureError = false;
+      imported = value;
+      runIssue = '';
     } catch {
       if (seq !== importSequence) return;
-      imported = { error: true };
+      captureError = true;
     }
     if (tab === 'team') draw();
+    else if (tab === 'runs') renderRuns();
   };
-  if (imported?.sample && imported.index !== index) imported = null;
+
   draw();
+}
+
+// Integrate half-open intervals over equal elapsed-time bins. Values are
+// time-weighted counts, including tasks shorter than a chart pixel.
+function occupancy(run, bins = 80) {
+  const first = run.rows[0][1];
+  if (!run.wall) return [];
+  const out = Array.from({ length: bins }, (_, i) => [
+    (i * run.wall) / bins,
+    ((i + 1) * run.wall) / bins,
+    0,
+    0,
+  ]);
+  function apply(a, b, j) {
+    if (a === b) return;
+    const start = (a - first) * bins,
+      end = (b - first) * bins;
+    for (let k = Math.floor(start / run.wall); k < bins && k * run.wall < end; k++) {
+      out[k][j] += (Math.min(end, (k + 1) * run.wall) - Math.max(start, k * run.wall)) / run.wall;
+    }
+  }
+  for (const [, r, s, e] of run.rows) {
+    apply(r, s, 2);
+    apply(s, e, 3);
+  }
+  return out;
+}
+function sameStructure(a, b) {
+  return (
+    a.rows.length === b.rows.length &&
+    a.rows.every(([ps], i) => {
+      const qs = b.rows[i][0];
+      if (ps.length !== qs.length) return false;
+      const refs = new Set(qs);
+      return ps.every((id) => refs.has(id));
+    })
+  );
+}
+function runMetrics(run) {
+  const coverage = run.known / run.rows.length;
+  return [
+    run.rows.length,
+    run.edges,
+    run.wall,
+    run.p95,
+    run.path,
+    run.peak,
+    run.wall ? run.busy / run.wall : null,
+    run.failures,
+    coverage,
+    coverage === 1 ? run.tokens : null,
+  ];
+}
+let alternate = null,
+  alternateSeq = 0,
+  runIssue = '';
+function describeRun(r) {
+  return !r
+    ? t('未导入', 'Empty')
+    : r.sample
+      ? r.index
+        ? t('规则样例', 'Rule sample')
+        : t('DeepSeek 实测', 'DeepSeek sample')
+      : t('本地文件', 'Local capture');
+}
+function drawLoad(series, maximum) {
+  if (!series.length)
+    return '<p>' + t('记录时长为零，无法分段。', 'Zero duration. No time bins available.') + '</p>';
+  const path = (j) =>
+    'M0 130 ' +
+    series.map((r, i) => 'H' + i * 8 + 'V' + (130 - (120 * r[j]) / maximum).toFixed(3)).join(' ') +
+    'H640 V130 Z';
+  return `<svg role="img" aria-label="${t('各时间段的平均排队和执行任务数', 'Mean queue and service counts by interval')}" viewBox="0 0 640 135"><path d="M0 10H640 M0 70H640 M0 130H640" stroke="var(--border)" stroke-dasharray="5 4"/>${[2, 3].map((j) => `<path d="${path(j)}" fill="${j === 2 ? '#d89316' : '#148b7a'}" fill-opacity=".27" stroke="${j === 2 ? '#d89316' : '#148b7a'}" stroke-width="2"/>`).join('')}</svg>`;
+}
+function captureSample(i) {
+  const team = db.teams[i];
+  const tasks = roles.map((k) => [
+    k === 'choose' ? [0, 1, 2] : [],
+    ...team.lanes[k],
+    team.orders[k] ? 0 : 1,
+    null,
+    null,
+  ]);
+  const ids = [0, 1, 2].sort((a, b) => tasks[a][1] - tasks[b][1]);
+  return {
+    ...summarizeCapture([1, [...ids.map((j) => tasks[j]), tasks[3]]]),
+    sample: true,
+    index: i,
+  };
+}
+async function readCapture(file) {
+  if (file.size > 8388608) throw new Error('size');
+  return summarizeCapture(JSON.parse(await file.text()));
+}
+function renderRuns() {
+  const runs = [imported, alternate];
+  const both = runs.every(Boolean);
+  const series = runs.map((r) => (r ? occupancy(r) : []));
+  const maximum = Math.max(1, Math.ceil(Math.max(...series.flat().flatMap((r) => r.slice(2)))));
+  const name = (i) => (i ? 'B' : 'A');
+  const examples = !runs.some(Boolean);
+  root.innerHTML =
+    head(
+      t('运行分析', 'RUN ANALYSIS'),
+      t('时间花在执行还是等待？', 'Where did the time go?'),
+      examples
+        ? '<button class="primary" id="demo-runs">' +
+            t('试用两份样例', 'Try both samples') +
+            '</button>'
+        : '<div class="actions"><button id="clear-runs">' +
+            t('全部清空', 'Clear all') +
+            '</button><button class="primary" id="summary-csv">' +
+            t('导出对照 CSV ↓', 'Summary CSV ↓') +
+            '</button></div>',
+    ) +
+    '<p class="sub">' +
+    t(
+      '导入一到两份 swarmlab.capture 文件。仅在当前页面处理，每份上限 8 MiB，刷新后清除。',
+      'Load one or two swarmlab.capture files, up to 8 MiB each. Data stays in this tab and clears on reload.',
+    ) +
+    '</p>' +
+    '<div role="status" id="run-issue"></div><div class="run-grid">' +
+    runs
+      .map(
+        (r, i) => `
+ <section class="run-card">
+ <div class="row"><h2><b>${name(i)}</b>${describeRun(r)}</h2><div class="actions">
+ <input type="file" accept=".json" hidden id="run-file-${i}" aria-label="${name(i)} JSON"><button data-pick="${i}">${r ? t('更换文件', 'Replace') : t('选择文件', 'Choose file')}</button>${r ? '<button data-clear="' + i + '">' + t('清除', 'Clear') + '</button>' : ''}</div></div>
+ ${
+   !r
+     ? `<button class="drop-run" data-pick="${i}"><strong>${t('拖入 JSON 文件', 'Drop a JSON file here')}</strong><small>${i ? t('可选，添加对照运行', 'Optional comparison run') : t('基准运行', 'Baseline run')}</small></button>`
+     : `
+ <div class="row run-head"><strong>${num(r.wall / 1000, 3)} ms</strong><span>${num(r.rows.length)} ${t('个任务', 'tasks')} · ${num(r.failures)} ${t('次失败', r.failures === 1 ? 'failure' : 'failures')}</span></div>
+ <div class="row"><div class="legend"><span class="swatch wait"></span>${t('等待', 'Waiting')}<span class="swatch active"></span>${t('执行', 'Running')}</div><small>0 – ${num(maximum)} ${t('个任务', 'tasks')}</small></div>
+ ${drawLoad(series[i], maximum)}
+ <div class="row"><small>0 ms</small><small>${num(r.wall / 1000, 3)} ms</small></div>
+ <div class="row run-tools"><button data-tasks="${i}">${t('任务 CSV ↓', 'Tasks CSV ↓')}</button>${r.wall ? '<button data-bins="' + i + '">' + t('时序 CSV ↓', 'Timeline CSV ↓') + '</button>' : ''}</div>`
+ }
+ </section>`,
+      )
+      .join('') +
+    '</div>';
+  if (runIssue)
+    $('#run-issue').textContent = t(
+      '文件无效或超出上限，原数据已保留。',
+      'Invalid capture or size limit exceeded. Existing data retained.',
+    );
+  function update(i, r) {
+    if (i) {
+      alternateSeq++;
+      alternate = r;
+    } else {
+      importSequence++;
+      imported = r;
+      captureError = false;
+    }
+    runIssue = '';
+    renderRuns();
+  }
+  async function load(i, file) {
+    if (!file) return;
+    const seq = i ? ++alternateSeq : ++importSequence;
+    let value;
+    try {
+      value = await readCapture(file);
+    } catch {}
+    if (seq !== (i ? alternateSeq : importSequence)) return;
+    if (value) {
+      if (i) alternate = value;
+      else {
+        imported = value;
+        captureError = false;
+      }
+      runIssue = '';
+    } else runIssue = 'invalid';
+    if (tab === 'runs') renderRuns();
+    else if (tab === 'team') renderTeam();
+  }
+  for (const [i, el] of [...root.querySelectorAll('.run-card')].entries()) {
+    const input = $('#run-file-' + i);
+    input.onchange = () => load(i, input.files[0]);
+    el.querySelectorAll('[data-pick]').forEach((b) => (b.onclick = () => input.click()));
+    el.ondragover = (e) => {
+      e.preventDefault();
+      el.classList.add('hover');
+    };
+    el.ondragleave = () => el.classList.remove('hover');
+    el.ondrop = (e) => {
+      e.preventDefault();
+      el.classList.remove('hover');
+      if (e.dataTransfer.files.length === 1) load(i, e.dataTransfer.files[0]);
+      else {
+        runIssue = 'invalid';
+        renderRuns();
+      }
+    };
+    if (runs[i]) {
+      el.querySelector('[data-clear]').onclick = () => update(i, null);
+      el.querySelector('[data-tasks]').onclick = () => taskCsv(runs[i].rows, 'tasks-' + name(i));
+      if (series[i].length)
+        el.querySelector('[data-bins]').onclick = () =>
+          csv(
+            'timeline-' + name(i),
+            ['start_us', 'end_us', 'mean_waiting', 'mean_running'],
+            series[i],
+          );
+    }
+  }
+  if (examples) {
+    $('#demo-runs').onclick = () => {
+      alternateSeq++;
+      alternate = captureSample(1);
+      update(0, captureSample(0));
+    };
+    root.insertAdjacentHTML(
+      'beforeend',
+      '<section class="run-help"><h2>' +
+        t('第一次采集', 'Record your first run') +
+        '</h2><p>' +
+        t(
+          '在任务就绪时申请编号，进入工作进程执行函数时开始计时。同一 Python 进程可记录多线程任务。',
+          'Allocate an ID when a task is ready. Time the work inside the worker. Threads must share a Python process.',
+        ) +
+        '</p><pre>from swarmlab.capture import Capture\nrun = Capture()\nkey = run.ready()\nwith run.task(key):\n    result = sum(range(100000))\nrun.export("out-capture.json")</pre></section>',
+    );
+    return;
+  }
+  $('#clear-runs').onclick = () => {
+    alternateSeq++;
+    alternate = null;
+    update(0, null);
+  };
+  const values = runs.map((r) => (r ? runMetrics(r) : []));
+  const fields = [
+    'tasks',
+    'edges',
+    'elapsed_us',
+    'queue_p95_us',
+    'service_path_us',
+    'peak',
+    'mean_concurrency',
+    'failed',
+    'usage_coverage',
+    'tokens_complete',
+  ];
+  const labels = [
+    t('任务数', 'Tasks'),
+    t('依赖数', 'Edges'),
+    t('总历时', 'Elapsed'),
+    t('等待 P95', 'Queue p95'),
+    t('最长服务路径', 'Longest service path'),
+    t('峰值并发', 'Peak concurrency'),
+    t('平均并发', 'Mean concurrency'),
+    t('失败任务', 'Failed tasks'),
+    t('用量覆盖率', 'Usage coverage'),
+    'Tokens',
+  ];
+  const format = (v, j, delta = false) =>
+    v == null
+      ? '—'
+      : (delta && v > 0 ? '+' : '') +
+        ([2, 3, 4].includes(j)
+          ? num(v / 1000, 3) + ' ms'
+          : j === 8
+            ? num(v * 100) + (delta ? ' pp' : '%')
+            : num(v, 3));
+  const delta = (j) => (values.some((v) => v[j] == null) ? null : values[1][j] - values[0][j]);
+  const comparable = both && sameStructure(...runs);
+  const message = both
+    ? comparable
+      ? t(
+          '任务编号和依赖匹配。请另行核对工作负载和运行环境。',
+          'Task IDs and dependencies match. Check workload and environment separately.',
+        )
+      : t('任务数或依赖不同，已隐藏差值。', 'Different task counts or dependencies. Deltas hidden.')
+    : t('添加另一份文件即可对照。', 'Add another file to compare.');
+  root.insertAdjacentHTML(
+    'beforeend',
+    `<section class="run-report"><h2>${t('运行对照', 'Run comparison')}</h2><p>${message} ${t('每张图按自身历时等分为 80 段，纵轴共用。用量不全时不计算总量。', 'Each plot spans its own duration in 80 equal intervals with a shared vertical scale. Partial token totals are omitted.')}</p><div class="scroll"><table><thead><tr><th>${t('指标', 'Metric')}</th><th>A</th><th>B</th><th>B − A</th></tr></thead><tbody>${labels.map((label, j) => `<tr><td>${label}</td><td>${format(values[0][j], j)}</td><td>${format(values[1][j], j)}</td><td>${comparable ? format(delta(j), j, true) : '—'}</td></tr>`).join('')}</tbody></table></div></section>`,
+  );
+  $('#summary-csv').onclick = () =>
+    csv(
+      'comparison',
+      ['metric', 'a', 'b', 'b_minus_a', 'structure_matches', 'a_source', 'b_source'],
+      fields.map((k, j) => [
+        k,
+        values[0][j],
+        values[1][j],
+        comparable ? delta(j) : null,
+        both ? Number(comparable) : null,
+        ...runs.map((r) => (!r ? '' : r.sample ? (r.index ? 'rules' : 'deepseek') : 'local')),
+      ]),
+    );
 }
 
 let scaleSize = db.scale.plan.design.sizes.at(-1);

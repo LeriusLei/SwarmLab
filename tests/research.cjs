@@ -4,7 +4,7 @@ const assert = require('node:assert/strict'),
   path = require('node:path'),
   { pathToFileURL } = require('node:url');
 const ctx = vm.createContext({});
-for (const f of ['policies', 'capture'])
+for (const f of ['policies', 'capture', 'runs'])
   vm.runInContext(fs.readFileSync('swarmlab/' + f + '.js', 'utf8'), ctx);
 const { seedEvidence, replaySchedule, summarizeCapture } = ctx;
 const nodes = [
@@ -63,6 +63,20 @@ const big = summarizeCapture([
 ]);
 assert.equal(big.path, 32768);
 assert.equal(big.peak, 1);
+const bins = ctx.occupancy(m);
+assert.equal(bins.length, 80);
+for (const [j, total] of [
+  [2, 4],
+  [3, 7],
+]) {
+  const area = bins.reduce((s, r) => s + (r[1] - r[0]) * r[j], 0);
+  assert(Math.abs(area - total) < 1e-10);
+}
+assert.equal(ctx.runMetrics(m).at(-1), null);
+assert(ctx.sameStructure(m, m));
+assert(!ctx.sameStructure(m, big));
+assert.equal(ctx.occupancy(big).length, 80);
+assert.equal(ctx.occupancy(summarizeCapture([1, [[[], 0, 0, 0, 0, null, null]]])).length, 0);
 console.log('Replay, inference and capture checks passed');
 if (process.argv.includes('--unit')) process.exit(0);
 (async () => {
@@ -98,6 +112,50 @@ if (process.argv.includes('--unit')) process.exit(0);
     await page.click('#lang');
     await upload([1, []]);
     await page.getByText(/Invalid capture/).waitFor();
+    await page.click('[data-tab=runs]');
+    assert.match(await page.innerText('.run-report'), /Add another/);
+    await page.click('#clear-runs');
+    await page.click('#demo-runs');
+    assert.equal(await page.locator('.run-card svg').count(), 2);
+    assert.match(await page.innerText('.run-report'), /dependencies match/);
+    await page.screenshot({ path: 'out/my-runs.png' });
+    for (const width of [320, 375, 820, 1360]) {
+      await page.setViewportSize({ width, height: 920 });
+      assert(
+        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        'runs overflow ' + width,
+      );
+    }
+    await page.click('#lang');
+    assert.match(await page.innerText('.run-report'), /等待 P95/);
+    await page.click('#lang');
+    const attach = async (i, data) =>
+      page.setInputFiles('#run-file-' + i, {
+        name: 'private-local-name.json',
+        mimeType: 'application/json',
+        buffer: Buffer.from(JSON.stringify(data)),
+      });
+    await attach(0, trace);
+    await page.getByText(/Deltas hidden/).waitFor();
+    await attach(1, trace);
+    await page.getByText(/dependencies match/).waitFor();
+    await attach(1, [1, []]);
+    await page.getByText(/Existing data retained/).waitFor();
+    assert.equal(await page.locator('.run-card svg').count(), 2);
+    for (const [selector, lines] of [
+      ['#summary-csv', 11],
+      ['[data-bins="0"]', 81],
+      ['[data-tasks="1"]', 4],
+    ]) {
+      const [dl] = await Promise.all([page.waitForEvent('download'), page.click(selector)]);
+      const content = fs.readFileSync(await dl.path(), 'utf8');
+      assert.equal(content.trim().split(/\r?\n/).length, lines);
+      assert.doesNotMatch(content, /private-local-name|NaN|undefined/);
+      if (lines === 11) assert.match(content, /elapsed_us,8,8,0,1,local,local/);
+    }
+    await page.click('[data-clear="1"]');
+    await page.click('#clear-runs');
+    await page.waitForSelector('#demo-runs');
     await page.click('[data-tab=study]');
     await page.click('a[href*="compare=1"]');
     await page.waitForSelector('#strategy[open]');

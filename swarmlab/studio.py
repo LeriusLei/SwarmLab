@@ -15,7 +15,11 @@ import sys
 import threading
 import webbrowser
 from zipfile import ZipFile
-from . import lab, protocol, scale, team, evidence
+
+if __name__ == "__main__" and sys.version_info < (3, 11):
+    sys.exit("Install Python 3.11+ for new studies or open RESEARCH.html offline.")
+
+from . import lab, protocol, scale, team, evidence, runtime
 from .lab_report import project_bundle
 from .report_page import render
 from .jobshop import require
@@ -109,7 +113,8 @@ def snapshot():
         + ";\n"
         + asset("js")
     )
-    script += "\n" + (assets / "capture.js").read_text("utf8")
+    for name in ("capture.js", "runs.js"):
+        script += "\n" + (assets / name).read_text("utf8")
     script += "\n" + Path(__file__).with_name("studio_scale.js").read_text("utf8")
     sha = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
     return (
@@ -195,10 +200,19 @@ class Registry:
         base.mkdir(exist_ok=True, parents=True)
         self.lock = threading.Lock()
         self.busy = None
+        self.closing = False
+        self.worker = None
         self.viewer = threading.BoundedSemaphore(1)
         self.records = {}
-        for root in sorted(base.iterdir(), key=lambda p: p.stat().st_mtime):
-            if ID.fullmatch(root.name) and root.is_dir():
+        # A damaged or unrelated entry must not prevent access to healthy studies.
+        def modified(path):
+            try:
+                return path.lstat().st_mtime_ns
+            except OSError:
+                return 0
+
+        for root in sorted(base.iterdir(), key=modified):
+            if ID.fullmatch(root.name):
                 try:
                     require(ordinary(root) and ordinary(root / "study"), "linked_study")
                     doc = protocol.read(root)
@@ -211,7 +225,14 @@ class Registry:
                             status="done",
                         )
                     elif (root / "running.lock").exists():
-                        item.update(status="locked")
+                        item.update(status="interrupted" if runtime.abandoned(root) else "locked")
+                    elif any((root / "study").glob("*.start")):
+                        item.update(status="failed")
+                    if item["status"] in ("frozen", "interrupted", "failed"):
+                        try:
+                            protocol.read(root, item["sha"], resume=True)
+                        except ValueError:
+                            item.update(status="incompatible")
                 except Exception:
                     self.records[root.name] = dict(id=root.name, status="invalid")
 
@@ -236,22 +257,40 @@ class Registry:
 
     def create(self, args):
         with self.lock:
+            require(not self.closing, "server_stopping")
             key = secrets.token_hex(8)
             root = self.base / key
             sha = protocol.freeze(root, **bounded(args))
             return self.register(root, protocol.read(root, sha)).copy()
 
-    def start(self, key, sha):
+    def close(self):
+        with self.lock:
+            self.closing = True
+            worker = self.worker
+        if worker and worker.is_alive():
+            print("Waiting for the active study to finish...", flush=True)
+            worker.join()
+
+    def start(self, key, sha, recover=False):
         with self.lock:
             require(type(key) is str and ID.fullmatch(key), "invalid_id")
             item = self.records[key]
             require(
-                not self.busy and item["status"] in ("frozen", "failed") and item["sha"] == sha,
+                not self.closing and not self.busy and item["sha"] == sha
+                and item["status"] in (("interrupted",) if recover else ("frozen", "failed")),
                 "cannot_run",
             )
+            if recover:
+                runtime.recover(self.base / key, sha)
             self.busy = key
             item["status"] = "running"
-            threading.Thread(target=self.work, args=(key, sha), daemon=False).start()
+            self.worker = threading.Thread(target=self.work, args=(key, sha), daemon=False)
+            try:
+                self.worker.start()
+            except RuntimeError as err:
+                self.busy = None
+                item["status"] = "failed"
+                raise ValueError("worker_start_failed") from err
 
     def work(self, key, sha):
         try:
@@ -263,7 +302,7 @@ class Registry:
             )
         except Exception as e:
             print("study", key, type(e).__name__, flush=True)
-            update = dict(status="failed")
+            update = dict(status="locked" if (root / "running.lock").exists() else "failed")
         with self.lock:
             self.records[key].update(update)
             self.busy = None
@@ -285,10 +324,17 @@ class Registry:
             )
             return render([], [view]).encode("utf8")
 
+    def progress(self, key, item):
+        if item["status"] == "done":
+            return item["result"]["planned"]
+        if item["status"] == "invalid":
+            return 0
+        return sum(1 for _ in (self.base / key / "study").glob("*.json.gz"))
+
     def listing(self):
         with self.lock:
             return [
-                dict(item, progress=sum(1 for _ in (self.base / key / "study").glob("*.json.gz")))
+                dict(item, progress=self.progress(key, item))
                 for key, item in reversed(list(self.records.items()))
             ]
 
@@ -401,9 +447,9 @@ class Handler(BaseHTTPRequestHandler):
                 answer = preview(body)
             elif self.path == "/freeze":
                 answer = reg.create(body)
-            elif self.path == "/run":
+            elif self.path in ("/run", "/recover"):
                 require(set(body) == {"id", "sha"}, "fields")
-                reg.start(body["id"], body["sha"])
+                reg.start(body["id"], body["sha"], recover=self.path == "/recover")
                 answer = dict(ok=True)
             else:
                 return self.send(b"{}", status=404)
@@ -422,6 +468,13 @@ class LocalServer(ThreadingHTTPServer):
     def __init__(self, *args):
         self.connections = threading.BoundedSemaphore(16)
         super().__init__(*args)
+
+    def server_close(self):
+        super().server_close()
+        if hasattr(self, "registry"):
+            self.registry.close()
+        if hasattr(self, "lease"):
+            self.lease.close()
 
     def process_request(self, request, address):
         if not self.connections.acquire(blocking=False):
@@ -450,6 +503,7 @@ def server(base, port=0):
     app.token = secrets.token_hex(24)
     try:
         app.page = (ROOT / "RESEARCH.html").read_bytes()
+        app.lease = runtime.DirectoryLease(storage_path(base))
         app.registry = Registry(base)
     except BaseException:
         app.server_close()
@@ -459,17 +513,34 @@ def server(base, port=0):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--snapshot", action="store_true")
+    p.add_argument("--version", action="version", version="Swarmlab " + runtime.VERSION)
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--snapshot", action="store_true")
+    mode.add_argument("--doctor", action="store_true", help="Check files and run a temporary solver study")
+    p.add_argument("--data-dir", type=Path, help="Private local folder for studies")
     p.add_argument("--open", action="store_true")
     p.add_argument("--port", type=int, default=0)
     args = p.parse_args()
+    if not 0 <= args.port <= 65535:
+        p.error("Port must be between 0 and 65535.")
     if args.snapshot:
         home = snapshot()
         (ROOT / "PAIRED.html").write_text(paired_snapshot(), encoding="utf8", newline="\n")
         (ROOT / "RESEARCH.html").write_text(home, encoding="utf8", newline="\n")
         return
-    with server(ROOT / "out/studio", args.port) as app:
+    try:
+        base = storage_path(runtime.study_folder(ROOT, args.data_dir))
+        if args.doctor:
+            runtime.doctor(ROOT, base)
+            return
+        local = server(base, args.port)
+    except runtime.InUse:
+        p.error("This folder is already open. Use the existing window or choose another --data-dir.")
+    except (OSError, ValueError, RuntimeError) as err:
+        p.error(f"{err}. Check the folder, free space and port, or run with --doctor.")
+    with local as app:
         url = "http://" + app.host + "/"
+        print(f"Swarmlab {runtime.VERSION} | Studies: {base}", flush=True)
         print(url, flush=True)
         if args.open:
             webbrowser.open(url)

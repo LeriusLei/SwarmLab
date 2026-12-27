@@ -8,6 +8,14 @@
 
 [下载项目](https://github.com/LeriusLei/SwarmLab/archive/refs/heads/main.zip)并**完整解压**，双击 **`RESEARCH.html`**。右上角切换中英文和明暗主题。浏览自带样例无需安装环境、注册或配置密钥。GitHub 网页直接打开 HTML 会看到源码。
 
+## 把自己的两次运行放在一起看
+
+进入「我的运行 → 试用两份样例」，或拖入两份[本机采集文件](docs/methods.md#capture-a-run)。查看不同阶段有多少任务在排队、多少任务在执行。可下载逐任务表、80 个时间段的时序表和对照表。文件只在当前标签页内处理。
+
+![两次运行的排队与执行对照](docs/images/my-runs.png)
+
+样例在同一组工件上使用两种不同的执行机制，各运行一次。评估策略需要匹配输入、控制环境并重复运行。依赖结构不一致时页面会隐藏差值。
+
 ## 从一千个智能体定位到一次派发
 
 进入「大规模求解」，在等待、工期和改进量之间切换。点热图里的任意格子，核对可选智能体数量、派发概率、等待时长和最终机器排程。
@@ -40,7 +48,7 @@
 
 ## 自己跑一次实验
 
-安装 Python 3.11+ 后，在项目目录执行以下命令。Windows 也可以双击 `Start-Swarmlab.cmd`。
+安装 Python 3.11+ 后，在项目目录执行以下命令。Windows 也可以双击 `Start-Swarmlab.cmd`，macOS 和 Linux 可运行 `sh start-swarmlab.sh`。
 
 ```sh
 python -B -m swarmlab.studio --open
@@ -48,4 +56,10 @@ python -B -m swarmlab.studio --open
 
 点击「新建实验」，先确认预算能覆盖多少配对，再冻结协议并运行。本机求解只用 Python 标准库，无需模型调用。完成后可下载协议、数据及复核材料。服务限可信单机使用，保持本机回环监听，分享个人导出文件前请复查时间、标识和用量。
 
-[完整使用说明](GUIDE.zh-CN.md) · [数据与署名](NOTICE.md) · [GPLv3](LICENSE) · 0.7.0 研究预览版
+## 升级与排障
+
+新安装默认将实验保存在用户目录的 `.swarmlab/studies`，原目录升级时会识别已有的 `out/studio`。如果将新版本解压到其他位置，请先保留旧目录，按[升级和恢复说明](docs/operations.md)打开旧实验。
+
+运行 `python -B -m swarmlab.studio --doctor` 可核验发布文件，在临时目录运行双进程实验并验证证据包。自检无需模型调用。[反馈问题](https://github.com/LeriusLei/SwarmLab/issues/new/choose)时请勿上传私人日志。
+
+[完整使用说明](GUIDE.zh-CN.md) · [数据与署名](NOTICE.md) · [GPLv3](LICENSE) · 0.8.0 单机版

@@ -8,6 +8,14 @@
 
 **Try it in a minute.** [Download the project](https://github.com/LeriusLei/SwarmLab/archive/refs/heads/main.zip), extract the whole folder and open **`RESEARCH.html`** in a browser. Choose **English** in the top right. The included examples work offline without a Python environment, account or API key. GitHub's file viewer shows the HTML source.
 
+## Bring two runs and find the bottleneck
+
+Open **My runs → Try both samples** or drag in two [captures from your Python workers](docs/methods.md#capture-a-run). Compare queueing against active work over time. Export a task table, an 80-interval time series and the comparison as CSV. Everything stays in the current browser tab.
+
+![Comparing time in the queue and executing tasks for two recorded runs](docs/images/my-runs.png)
+
+The sample compares two different execution mechanisms on one small task. Use matched inputs and repeated runs for policy evaluation. Different dependency graphs suppress the delta column.
+
 ## Which agent held up the schedule?
 
 Open **Job-shop → Dispatch heatmap**. Select a tile to see when the agent became ready, which alternatives were eligible and how the resulting schedule used each machine. Compare waiting, makespan and improvement on the same grid.
@@ -40,7 +48,7 @@ In **Scaling**, change the review topology and deadline. Compare message volume,
 
 ## Run a new paired study
 
-With Python 3.11+ in the project root, run the command below or double-click `Start-Swarmlab.cmd` on Windows.
+Use Python 3.11+ in the project root. On Windows, double-click `Start-Swarmlab.cmd`. On macOS or Linux, run `sh start-swarmlab.sh`. The equivalent Python command is below.
 
 ```sh
 python -B -m swarmlab.studio --open
@@ -50,4 +58,10 @@ Choose **New study**, check the projected budget coverage, freeze the plan and r
 
 [Methods and tests](docs/methods.md) · [Data and credits](NOTICE.md) · [Chinese handbook](GUIDE.zh-CN.md) · [GPLv3](LICENSE)
 
-Swarmlab **0.7.0** is a research preview. The offline readers and local runner serve a single user. Review timestamps, identifiers and usage counts before sharing your own exports.
+## Upgrade and troubleshoot
+
+**Swarmlab 0.8.0** stores new studies in `~/.swarmlab/studies` by default. It also recognizes an existing `out/studio` archive in the current installation. Keep your old folder until you have checked the archive in the new version. [Migration, crash recovery and limitations](docs/operations.md).
+
+Run `python -B -m swarmlab.studio --doctor` to check the release files and exercise two workers, a temporary study and a verified ZIP export. This check makes no model calls.
+
+This is a single-user local application. Use trusted local storage. Review timestamps, identifiers and usage counts before sharing exports. [Report a problem](https://github.com/LeriusLei/SwarmLab/issues/new/choose) without attaching private logs.

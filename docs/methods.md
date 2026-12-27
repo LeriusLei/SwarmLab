@@ -27,7 +27,7 @@ with run.task(run.ready(keys)) as usage:
 run.export("out-capture.json")
 ```
 
-Open **Team → Analyze your run** and choose the new file. Click **Task CSV** for raw timings. The recorder excludes prompts, replies, names, exceptions and credentials. Counts and relative timings can still be sensitive. Keep private captures outside source control. The import remains in the current tab until cleared or reloaded.
+Open **My runs** and choose the new file in slot A. Load another capture into B for comparison. Each graph divides its own elapsed time into 80 equal intervals. For each interval the average waiting count is total overlap with ready-to-start intervals divided by the interval length. The running count uses start-to-end intervals. Both graphs use one vertical scale. Durations in the CSV are microseconds relative to first readiness. Absolute differences require the same row count and parent sets per task ID. This test cannot verify task identity, matched inputs or execution conditions. Token totals are omitted when coverage is incomplete. Refresh clears both slots. Click **Task CSV** for raw timings. The recorder excludes prompts, replies, names, exceptions and credentials. Counts and relative timings can still be sensitive. Keep private captures outside source control. The import remains in the current tab until cleared or reloaded.
 
 The format is `[1, rows]`. Each row is `[parent_ids, ready_us, start_us, end_us, failed, input_tokens, output_tokens]`. Row index is the zero-based ID. A missing token pair is `null, null`. Failure means an exception escaped the task block. Parent tasks must already have ended. The recorder accepts up to 32,768 tasks, 262,144 edges and 30 days. The browser also caps file size at 8 MiB.
 
@@ -35,7 +35,7 @@ The format is `[1, rows]`. Each row is `[parent_ids, ready_us, start_us, end_us,
 - Peak counts simultaneous half-open service intervals. Elapsed time spans the earliest readiness to the last finish. Mean concurrency divides summed service by elapsed time.
 - The longest service path sums observed service on the longest declared precedence chain. It omits queues, release delays and undeclared dependencies. Validation checks consistency, not completeness or authenticity.
 
-中文使用方法：在任务进入队列前调用 `ready`，将 `task` 放在实际执行函数里。导出到新文件，在「智能体协作 → 分析自己的运行」导入。一次任务对应一个编号。缺失用量留空。排队 P95 采用最近秩，服务路径只累加已声明依赖上的执行时长。跨进程、跨主机时钟和自动抓取生产日志均不在当前范围内。
+中文使用方法：在任务进入队列前调用 `ready`，将 `task` 放在实际执行函数里。导出到新文件，在「我的运行」导入。两图分别按自身历时等分为 80 段，各段累计任务与该段的重叠时长，再除以段长，得到平均等待数与执行数。时序表以最早就绪时刻为零点，单位为微秒。任务数和逐任务的前驱集合相等时才计算差值。该检查无法确认任务语义、输入或机器环境一致。一次任务对应一个编号。缺失用量留空。排队 P95 采用最近秩，服务路径只累加已声明依赖上的执行时长。跨进程、跨主机时钟和自动抓取生产日志均不在当前范围内。
 
 ## Dispatch sandbox
 
