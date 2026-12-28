@@ -34,3 +34,9 @@ python -B -m swarmlab.studio --open --data-dir "../Swarmlab-0.7.0/out/studio"
 ## Maintainers
 
 Only build from a reviewed Git index. Verify attribution and inspect changes, including binary assets. Stage the intended files individually. Run `python -B tools/distribution.py --manifest`, review and stage `SHA256SUMS.txt`, then run `python -B tools/distribution.py --zip Swarmlab.zip`. The script packages exactly the staged blobs with fixed timestamps. The output path must be new. Test the extracted build with `--doctor`. A clean checkout of the same revision is required for byte comparisons. Keep the solver and evidence sources pinned to archived protocols.
+
+Run `python -B -S tools/check_release.py` from a clean checkout to build a temporary ZIP, check the complete path list, launch the extracted version and run the two-worker self-test. CI does this on Linux, Windows and macOS. A separate check rebuilds the workbench and paired reader to catch stale HTML before browser testing.
+
+Push and pull request checks use macOS 26 Intel. To validate Apple Silicon, open **Actions → Research checks → Run workflow**, select the branch and enable **Apple Silicon**. An unassigned or cancelled job provides no architecture validation. For a release targeting both architectures, check both runs.
+
+每次提交均在 Linux、Windows 和 Intel Mac 上解压并自检。需要验证 Apple Silicon 时，进入 GitHub 的 Actions → Research checks → Run workflow，选择分支并勾选 Apple Silicon。只在对应架构完成测试后声明支持。

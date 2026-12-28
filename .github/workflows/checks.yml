@@ -1,5 +1,14 @@
 name: Research checks
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      apple_silicon:
+        description: Run the macOS checks on Apple Silicon instead of Intel
+        type: boolean
+        required: false
+        default: false
 permissions:
   contents: read
 jobs:
@@ -12,38 +21,43 @@ jobs:
             python: "3.11"
           - os: windows-latest
             python: "3.12"
-          - os: macos-latest
+          # Keep macOS coverage on every change despite the arm64 runner shortage.
+          - os: ${{ inputs.apple_silicon && 'macos-26' || 'macos-26-intel' }}
             python: "3.13"
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: ${{ matrix.python }}
-      - name: Check distribution and exercise the standard-library runner
-        run: python -B -S -m swarmlab.studio --doctor --data-dir out/check
+      - name: Launch and verify the extracted ZIP without installed Python packages
+        run: python -B -S tools/check_release.py
       - run: python -m pip install -r requirements.txt pytest
       - run: python -B -m pytest -q tests -p no:cacheprovider
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.12"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: "22"
       - run: python -B tools/distribution.py
       - run: node tests/research.cjs --unit
       - run: npm install --no-save --ignore-scripts playwright@1.56.1
       - run: python -m pip install -r requirements.txt
+      - name: Check the shipped workbench against its sources
+        run: |
+          python -B -m swarmlab.studio --snapshot
+          git diff --exit-code --stat -- RESEARCH.html PAIRED.html
       - name: Offline reports and local study lifecycle
         run: |
           mkdir -p out
