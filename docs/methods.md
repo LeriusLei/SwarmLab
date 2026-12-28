@@ -53,10 +53,10 @@ For independent identically distributed seed blocks the two-sided exact sign tes
 
 ## Reproduce and test
 
-Run at the repository root. Python 3.12 with an isolated environment is recommended. The report validator needs the dependencies in `requirements.txt`. The browser checks additionally use Node, Playwright and a local Chrome executable specified by `CHROME_BIN`.
+Run at the repository root. Python 3.12 with an isolated environment is recommended. The report validator needs the dependencies in `requirements.txt`. For the full test suite, `requirements-test.txt` also installs the LangGraph and OpenTelemetry integrations. The browser checks additionally use Node, Playwright and a local Chrome executable specified by `CHROME_BIN`.
 
 ```sh
-python -m pip install -r requirements.txt pytest
+python -m pip install -r requirements-test.txt
 python -B -m pytest -q tests -p no:cacheprovider
 node tests/research.cjs --unit
 python -B -m swarmlab.studio --snapshot

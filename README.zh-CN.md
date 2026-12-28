@@ -4,6 +4,8 @@
 
 # Swarmlab 蜂群实验室
 
+[![自动化测试](https://github.com/LeriusLei/SwarmLab/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/LeriusLei/SwarmLab/actions/workflows/checks.yml)
+
 **智能体在哪里等待？团队为什么错过更好的方案？同样的预算交给另一种调度策略，结果会怎样？** 这套工作台面向研究多智能体协作与运筹优化的开发者和研究人员。你可以从一张图追到单次派发，导出数据，也可以冻结实验方案后在本机复算。
 
 [下载项目](https://github.com/LeriusLei/SwarmLab/archive/refs/heads/main.zip)并**完整解压**，双击 **`RESEARCH.html`**。右上角切换中英文和明暗主题。浏览自带样例无需安装环境、注册或配置密钥。GitHub 网页直接打开 HTML 会看到源码。

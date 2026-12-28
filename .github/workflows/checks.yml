@@ -35,8 +35,11 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Launch and verify the extracted ZIP without installed Python packages
         run: python -B -S tools/check_release.py
-      - run: python -m pip install -r requirements.txt pytest
-      - run: python -B -m pytest -q tests -p no:cacheprovider
+      - name: Install test-only integrations and check their imports
+        run: |
+          python -m pip install -r requirements-test.txt
+          python -B -c "import langgraph.graph, opentelemetry.proto.collector.trace.v1.trace_service_pb2"
+      - run: python -B -m pytest -q -rs tests -p no:cacheprovider
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 12

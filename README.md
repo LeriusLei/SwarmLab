@@ -4,6 +4,8 @@
 
 # Swarmlab
 
+[![Research checks](https://github.com/LeriusLei/SwarmLab/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/LeriusLei/SwarmLab/actions/workflows/checks.yml)
+
 **See which agents waited, which proposals mattered and what a different schedule might have changed.** Swarmlab is a local workbench for researchers studying multi-agent systems and operations research. Explore recorded runs, compare dispatch rules under the same budget and export the evidence behind a figure.
 
 **Try it in a minute.** [Download the project](https://github.com/LeriusLei/SwarmLab/archive/refs/heads/main.zip), extract the whole folder and open **`RESEARCH.html`** in a browser. Choose **English** in the top right. The included examples work offline without a Python environment, account or API key. GitHub's file viewer shows the HTML source.
